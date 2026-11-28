@@ -46,13 +46,11 @@
    import { useItemMgr } from '@/stores/itemMgr'
    import { useViewMgr } from '@/stores/viewMgr'  
    import IconButton     from '@/components/util/IconButton.vue'
-   import { Emit } from '@/utils/constants'
+   import { Emit, SlideDirection } from '@/utils/constants'
    
    const props = defineProps({ items:Object, item:Object, backgroundImage:Object, play:Boolean })
    const emit = defineEmits([Emit.DONE])
 
-   const Slide = { LEFT: "slide-left", RIGHT: "slide-right" }
-   
    const fullscreenEle = ref(null)
    const { isFullscreen, toggle: fullscreenToggle } = useFullscreen(fullscreenEle)  
    const itemMgr     = useItemMgr()
@@ -60,7 +58,7 @@
    const items       = ref([])
    const itemIndex   = ref(0)
    const isPlaying   = ref(false)
-   const transition  = ref(Slide.LEFT)
+   const transition  = ref(SlideDirection.LEFT)
    const swipeLocked = ref(false)
    const timer       = ref(null)
    const timerCurrSeconds = ref(0) 
@@ -127,7 +125,7 @@
    
    const prev = () => { 
       isPlaying.value = false
-      transition.value = Slide.RIGHT
+      transition.value = SlideDirection.RIGHT
       itemIndex.value = itemIndex.value ? itemIndex.value -1 : items.value.length - 1 
    }
    const next = () => { 
@@ -135,11 +133,8 @@
       advance()
    }
    const advance = () => { 
-      transition.value = Slide.LEFT 
+      transition.value = SlideDirection.LEFT 
       itemIndex.value = itemIndex.value == items.value.length - 1 ? 0 : itemIndex.value + 1 
-
-      // const nextIndex = itemIndex.value == items.value.length - 1 ? 0 : itemIndex.value + 1 
-      // if (nextIndex) { viewStore.loadImage(items.value[itemIndex.value].primaryImage.url) }  
    }
 
    const clearTimer = () => { 

@@ -214,7 +214,12 @@
       }
    
       displayItems.sort(function(a, b) {return a.position - b.position}) 
-      const ungroupedItems = viewMgr.isMobile ? itemMgr.ungroupAndExtractItems(displayItems) : displayItems
+      // const ungroupedItems = viewMgr.isMobile ? itemMgr.ungroupAndExtractItems(displayItems) : displayItems
+      
+      const ungroupedItems = viewMgr.isWide ? displayItems : itemMgr.ungroupAndExtractItems(displayItems)
+      
+      
+      // todo - this needs to handle both grouped ahd ungrouped items
       viewStore.setVisibleItems(ItemOrigin.GALLERY, galleryName.value + " Gallery", Route.GALLERY.url + props.id, ungroupedItems, props.id)
       
       return displayItems

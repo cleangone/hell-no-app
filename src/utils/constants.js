@@ -63,6 +63,7 @@ export const Emit = {
    CONFIRM:     'confirm',
    DELETE:      'delete',
    DONE:        'done',
+   IMAGE:       'image',
    ITEM:        'item',
    LOADED:      'loaded',
    POPUP:       'popup',
@@ -256,6 +257,11 @@ export const NotificationType = {
    GROUP_CHAT: 'GroupChat'
 }
 
+export const SlideDirection = { 
+   LEFT:       'slide-left', 
+   RIGHT:      'slide-right' 
+}
+   
 export const ThumbType = {
    ITEM:       'Item',
    GALLERY:    'Gallery',

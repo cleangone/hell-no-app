@@ -2,7 +2,7 @@
 <ion-page>
 <ion-content> 
    <div v-if="viewMgr.isWide">
-      <WideView :item="paramItem" :origin="props.origin" :nav="props.nav" :child="props.child"/>   
+      <WideView :item="paramItem" :origin="props.origin" :nav="props.nav"/>   
    </div>
    <div v-else-if="paramItem">
       <MobileView :item="mobileItem" :origin="props.origin" :nav="props.nav"/>
@@ -27,9 +27,6 @@
 
    const paramItem = computed(() => { 
       console.log("paramItem id", props.id)
-      // console.log("paramItem origin", props.origin)
-      // console.log("paramItem nav",    props.nav)
-      
       let item = itemStore.getItem(props.id)
       if (!item) { return null } 
       

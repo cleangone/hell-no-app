@@ -36,18 +36,18 @@
    </DefineTemplate>
 
    <div class="content-wrapper mt-1">
-      <img v-if="backgroundImage" :src="backgroundImage.url" class="background" :style="backgroundStyle"/>
+      <img v-if="backgroundImage" :src="backgroundImage.url" class="background" :style="BACKGROUND_STYLE"/>
       <div class="content">
          <div style="clear:both"></div>
-
          <!-- image with info beside or below-->
          <div style="position:relative" class="text-left w-100 mx-3">  
-            <IconButton :icon="descBeside?'mdi-image':'mdi-image-text'" @click="viewStore.toggleItemDescBesideImage()" class="mx-n1"/>
-            <ExpandItems :items="viewStoreItems" :item="paramItem" :backgroundImage="backgroundImage" :buttonClass="EXPAND_ITEMS_CLASS"/>
-            <IconButton v-if="userStore.userExists" :icon="isUserFavorite?'mdi-heart':'mdi-heart-plus-outline'" @click="toggleUserFavorite()" class="mx-n2"/>
             <v-row class="w-100">
-               <v-col :cols="descBeside ? 8 : 12">
-                  <div v-if="isItemGroup(paramItem)" @click="viewStore.toggleItemDescBesideImage()" class="center d-flex justify-center" style="width: 100%">
+               <v-col style="flex: 0 0 auto; width: auto; max-width: 100%;">
+                  <div>
+                     <IconButton :icon="descBeside?'mdi-image':'mdi-image-text'" @click="viewStore.toggleItemDescBesideImage()" class="mx-n1"/>
+                     <IconButton v-if="userStore.userExists" :icon="isUserFavorite?'mdi-heart':'mdi-heart-plus-outline'" @click="toggleUserFavorite()" class="mx-n2"/>
+                  </div>                  
+                  <div v-if="isItemGroup(paramItem)" @click="viewStore.toggleItemDescBesideImage()" class="center d-flex justify-start">                
                      <div class="d-flex align-center bg-black">
                         <img v-if="paramItem.childItems.length" :src="paramItem.childItems[0].primaryImage.url" 
                            :width="childItemTargetWidth(0)" class="first-image" :class="imageClass"/>
@@ -57,7 +57,7 @@
                            :width="childItemTargetWidth(2)" class="next-image" :class="imageClass"/>
                      </div>
                   </div>
-                  <v-img v-else :src="paramItem.primaryImage.url" contain :max-width="imageWidth" 
+                  <v-img v-else :src="paramItem.primaryImage.url" contain :width="singleImageWidth" 
                      @click="viewStore.toggleItemDescBesideImage()" :class="imageClass"/>
                   <div v-if="!descBeside" class="mt-5">
                      <div v-if="additionalImages.length" class="bg-shade mb-5">
@@ -75,13 +75,13 @@
                      </div>
                   </div>
                </v-col> 
-               <v-col v-if="descBeside && additionalImages.length" cols="1" class="bg-shade my-3">
+               <v-col v-if="descBeside && additionalImages.length" style="flex: 0 0 auto; width: auto;" class="bg-shade my-3">
                   <div v-for="additionalImage in additionalImages" :key="additionalImage.id" class="pb-4 pointer text-center">      
                      <v-img :src="additionalImage.url" @click="showAdditionalImages(additionalImage)" contain :width="100"/>
                      {{ additionalImage.name }}
                   </div>    
                </v-col>
-               <v-col v-if="descBeside">
+               <v-col v-if="descBeside" style="flex: 1 1 0; min-width: 0;" class="mt-2">
                   <ReuseTemplate/>
                </v-col>
             </v-row>
@@ -123,9 +123,11 @@
    import Header              from '@/components/util/Header.vue'
    import IconButton          from '@/components/util/IconButton.vue'
    import { isOwned, isGroup, isPublic, populated, toSortedNameAsc } from '@/utils/utils'
-   import { ImageType, ItemNavAction, ItemOrigin, Route } from '@/utils/constants'
+   import { Emit, ImageType, ItemNavAction, ItemOrigin, Route } from '@/utils/constants'
 
    const EXPAND_ITEMS_CLASS = "ExpandItems"
+   const BACKGROUND_STYLE = "opacity: .05;"
+   
    const AdditionalImagesType = { ITEM: 'item', IMAGE: 'image' }
    const router = useRouter()
    const [DefineTemplate, ReuseTemplate] = createReusableTemplate()
@@ -144,9 +146,17 @@
    const selectedItem  = ref(null)
    const selectedImage = ref(null)
 
-   const props = defineProps({ item: Object, origin: String, nav: String, child: String })
+   const props = defineProps({ item: Object, items: Array, origin: String, nav: String, child: String })
+   const emit  = defineEmits([ Emit.IMAGE ])
 
    const paramItem = computed(() => props.item)
+
+   const singleImageWidth = computed(() => {
+      const pct = descBeside.value ? 0.65 : 0.95
+      const maxAllowed = Math.round((windowWidth.value - 100) * pct)
+      return Math.min(imageWidth.value, Math.max(maxAllowed, 150))
+   })
+
    const additionalImages = computed(() => {
       console.log("paramItem", paramItem.value)
 
@@ -178,16 +188,21 @@
    const otherArtists  = computed(() => paramItem.value.otherArtists) 
    const groups        = computed(() => groupStore.myGroups.filter(group => paramItem.value.groupIds.includes(group.id)))
 
-   const backgroundStyle = computed(() => "opacity: .05;") // make this configurable?
    const backgroundImage = computed(() => {
+      let bckgndImage = null
       let gallery = originGallery.value
       if (!gallery && singleOtherGallery.value) { gallery = otherGalleries.value[0] }
       if (gallery && gallery.shareBackground) {
          for (const image of gallery.images) {
-            if (image.active && image.imageType == ImageType.BACKGROUND) { return image }
+            if (image.active && image.imageType == ImageType.BACKGROUND) { 
+               bckgndImage = image 
+               break
+            }
          }
       }
-      return null
+
+      emit(Emit.IMAGE, bckgndImage)
+      return bckgndImage
    })
 
    const fromUser = computed(() => {
