@@ -10,8 +10,8 @@
        <div @wheel="onWheel" class="swipe-box">
          <transition name="slide">
             <div :key="currItem?.id" class="fullscreen-image-slide">
-               <WidePanel :item="currItem" :items="allItems" 
-                  :origin="props.origin" :nav="props.nav" @image="onBackgroundImage"/>
+               <WidePanel :item="currItem" :items="allItems" :origin="props.origin" :nav="props.nav" 
+                  @image="onBackgroundImage" @swipe="onSwipe"/>
             </div>
          </transition>
       </div>
@@ -67,15 +67,17 @@
    const allItemIds = computed(() => allItems.value.map(item => item.id))
       
    const prev = () => { 
-      transition.value = SlideDirection.RIGHT
-      const targetIndex = currIndex.value ? currIndex.value - 1 : allItems.value.length - 1 
-      targetItem.value = allItems.value[targetIndex]
+      if (currIndex.value != 0) {
+         transition.value = SlideDirection.RIGHT
+         targetItem.value = allItems.value[currIndex.value - 1]
+      }
    }
 
    const next = () => { 
-      transition.value = SlideDirection.LEFT 
-      const targetIndex = currIndex.value == allItems.value.length - 1 ? 0 : currIndex.value + 1 
-      targetItem.value = allItems.value[targetIndex]
+      if (currIndex.value != allItems.value.length - 1) {
+         transition.value = SlideDirection.LEFT 
+         targetItem.value = allItems.value[currIndex.value + 1 ]
+      }
    }
 
    const onWheel = (event) => {
@@ -97,6 +99,10 @@
    }
 
    const onBackgroundImage = async (image) => { backgroundImage.value = image }
+   const onSwipe = async (direction) => { 
+      if (direction == SlideDirection.LEFT) { next() }
+      else { prev() }
+   }
 </script>
 
 <style>

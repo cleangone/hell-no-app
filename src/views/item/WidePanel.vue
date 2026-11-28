@@ -1,7 +1,7 @@
 <template>
    <!-- item info beside or below image -->
    <DefineTemplate> 
-      <div v-if="alternateName" class="mt-n2">
+      <div v-if="alternateName">
          also <span class="text-h5">{{ alternateName }}</span>
       </div>
       <div v-if="primaryArtist" class="text-h6 mt-n2">
@@ -39,6 +39,29 @@
       <img v-if="backgroundImage" :src="backgroundImage.url" class="background" :style="BACKGROUND_STYLE"/>
       <div class="content">
          <div style="clear:both"></div>
+         <!-- nav row -->
+         <v-row class="smThumbRow align-center justify-center flex-nowrap my-5" >
+            <v-col cols="1" class="d-flex flex-shrink-0"/>
+            <v-col cols="5" class="d-flex flex-grow-1 flex-shrink-0 justify-end align-center">
+               <div v-if="navItems.prev" class="align-self-center mr-2">{{ navItems.prev.name }}</div>
+               <div v-if="navItems.prev" @click.stop="swipe(SlideDirection.RIGHT)">
+                  <ItemGroupSmThumb v-if="isItemGroup(navItems.prev)" :item="navItems.prev" :height="75" class="ml-0"/>
+                  <v-img v-else :src="navItems.prev.primaryImage.thumbUrl" contain :width="navItemWidth(navItems.prev, 75)"/>
+               </div>  
+            </v-col>
+            <v-col class="d-flex flex-grow-0 flex-shrink-0 justify-center text-no-wrap px-5">
+               <ItemGroupSmThumb v-if="isItemGroup(paramItem)" :item="paramItem" :height="100" class="ml-0" />
+               <v-img v-else :src="paramItem.primaryImage.thumbUrl" contain :width="navItemWidth(paramItem, 100)"/>
+            </v-col>
+            <v-col cols="5" class="d-flex flex-grow-1 flex-shrink-0 justify-start align-center">
+               <div v-if="navItems.next" @click.stop="swipe(SlideDirection.LEFT)">
+                  <ItemGroupSmThumb v-if="isItemGroup(navItems.next)" :item="navItems.next" :height="75" class="mr-0"/>
+                  <v-img v-else :src="navItems.next.primaryImage.thumbUrl" contain :width="navItemWidth(navItems.next, 75)"/>
+               </div> 
+               <div v-if="navItems.next" class="align-self-center ml-2">{{ navItems.next.name }}</div>
+            </v-col>
+            <v-col cols="1" class="d-flex flex-shrink-0"/>
+         </v-row>
          <!-- image with info beside or below-->
          <div style="position:relative" class="text-left w-100 mx-3">  
             <v-row class="w-100">
@@ -59,8 +82,8 @@
                   </div>
                   <v-img v-else :src="paramItem.primaryImage.url" contain :width="singleImageWidth" 
                      @click="viewStore.toggleItemDescBesideImage()" :class="imageClass"/>
-                  <div v-if="!descBeside" class="mt-5">
-                     <div v-if="additionalImages.length" class="bg-shade mb-5">
+                  <div v-if="!descBeside">
+                     <div v-if="additionalImages.length" class="bg-shade mt-5">
                         <v-row class="mx-3">
                            <div v-for="additionalImage in additionalImages" :key="additionalImage.id" class="py-3 px-1">
                               <div class="text-center pointer">
@@ -70,18 +93,18 @@
                            </div>
                         </v-row>
                      </div>
-                     <div class="text-left">
+                     <div class="text-left mt-5">
                         <ReuseTemplate/>
                      </div>
                   </div>
                </v-col> 
-               <v-col v-if="descBeside && additionalImages.length" style="flex: 0 0 auto; width: auto;" class="bg-shade my-3">
-                  <div v-for="additionalImage in additionalImages" :key="additionalImage.id" class="pb-4 pointer text-center">      
+               <v-col v-if="descBeside && additionalImages.length" style="flex: 0 0 auto; width: auto;" class="bg-shade mt-8">
+                  <div v-for="additionalImage in additionalImages" :key="additionalImage.id" class="mt-4 pointer text-center">      
                      <v-img :src="additionalImage.url" @click="showAdditionalImages(additionalImage)" contain :width="100"/>
                      {{ additionalImage.name }}
                   </div>    
                </v-col>
-               <v-col v-if="descBeside" style="flex: 1 1 0; min-width: 0;" class="mt-2">
+               <v-col v-if="descBeside" style="flex: 1 1 0; min-width: 0;" class="mt-5">
                   <ReuseTemplate/>
                </v-col>
             </v-row>
@@ -100,7 +123,7 @@
 <script setup>
    import { computed, ref } from 'vue'
    import { useRouter } from 'vue-router'
-   import { createReusableTemplate, onKeyStroke, useWindowSize } from '@vueuse/core'
+   import { createReusableTemplate, useWindowSize } from '@vueuse/core'
    import { useUserStore }    from '@/stores/userStore'
    import { useItemMgr }      from '@/stores/itemMgr'
    import { useGalleryStore } from '@/stores/galleryStore'
@@ -108,29 +131,22 @@
    import { useWallStore }    from '@/stores/wallStore'
    import { useViewStore }    from '@/stores/viewStore'
    import { useViewMgr }      from '@/stores/viewMgr'
-
    import ItemGroupSmThumb    from '@/components/item/ItemGroupSmThumb.vue'
-   import ExpandItems         from '@/components/item/ExpandItems.vue'
-   import PlayItems           from '@/components/item/PlayItems.vue'
    import ShowItemImages      from '@/components/item/ShowItemImages.vue'
    import ShowItemGroupImages from '@/components/item/ShowItemGroupImages.vue'
    import EmailButton         from '@/components/email/EmailButton.vue'
    import GroupNameLinks      from '@/components/group/GroupNameLinks.vue'
    import UserLinkAvatar      from '@/components/user/avatar/UserLinkAvatar.vue'
-   import BackButton          from '@/components/util/BackButton.vue'  
-   import CopyLink            from '@/components/util/CopyLink.vue'
-   import EditButton          from '@/components/util/EditButton.vue'
-   import Header              from '@/components/util/Header.vue'
    import IconButton          from '@/components/util/IconButton.vue'
    import { isOwned, isGroup, isPublic, populated, toSortedNameAsc } from '@/utils/utils'
-   import { Emit, ImageType, ItemNavAction, ItemOrigin, Route } from '@/utils/constants'
+   import { Emit, ImageType, ItemNavAction, ItemOrigin, Route, SlideDirection } from '@/utils/constants'
 
-   const EXPAND_ITEMS_CLASS = "ExpandItems"
    const BACKGROUND_STYLE = "opacity: .05;"
    
    const AdditionalImagesType = { ITEM: 'item', IMAGE: 'image' }
    const router = useRouter()
    const [DefineTemplate, ReuseTemplate] = createReusableTemplate()
+   const { width: windowWidth } = useWindowSize()
    const userStore    = useUserStore()
    const itemMgr      = useItemMgr()
    const galleryStore = useGalleryStore()
@@ -138,16 +154,13 @@
    const wallStore    = useWallStore()
    const viewStore    = useViewStore()
    const viewMgr      = useViewMgr()
-   const showNav = ref(true)
-   const { width: windowWidth } = useWindowSize()
    const showItemImagesDialog      = ref(false)
    const showItemGroupImagesDialog = ref(false)
-   const showEditDialog            = ref(false)
    const selectedItem  = ref(null)
    const selectedImage = ref(null)
 
    const props = defineProps({ item: Object, items: Array, origin: String, nav: String, child: String })
-   const emit  = defineEmits([ Emit.IMAGE ])
+   const emit  = defineEmits([ Emit.IMAGE, Emit.SWIPE ])
 
    const paramItem = computed(() => props.item)
 
@@ -243,13 +256,11 @@
       dialog.value = true
    }
    
-   const viewStoreVisibleItems = computed(() => showNav.value ? viewStore.getVisibleItems(props.origin) : null)
+   const viewStoreVisibleItems = computed(() => viewStore.getVisibleItems(props.origin))
    const viewStoreItems = computed(() => viewStoreVisibleItems.value ? viewStoreVisibleItems.value.items : [])
    
    const isItemGroup  = (item) => { return itemMgr.isItemGroup(item) }
    const isOwnedByUser = computed(() => isOwned(paramItem.value, userStore.userId))
-   const prevItemUrl = computed(() => itemMgr.itemNavURL(linkId(navItems.value.prev), props.origin, ItemNavAction.PREV, navItems.value.prev.childNum))
-   const nextItemUrl = computed(() => itemMgr.itemNavURL(linkId(navItems.value.next), props.origin, ItemNavAction.NEXT, navItems.value.next.childNum))
    const linkId     = (item)      => { return item.linkId ? item.linkId : item.id }
    const galleryUrl = (galleryId) => { return Route.GALLERY.url + galleryId }
    
@@ -287,6 +298,8 @@
       }
       return { }
    })
+
+   const swipe = (direction) => { emit(Emit.SWIPE, direction) }
 
    const navItemWidth = (item, targetHeight) => { 
       const aspectRatio = itemMgr.itemAspectRatio(item)

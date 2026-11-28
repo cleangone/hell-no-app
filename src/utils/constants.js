@@ -69,6 +69,7 @@ export const Emit = {
    POPUP:       'popup',
    SELECT:      'select',
    STATE:       'state',
+   SWIPE:       'swipe',
    SWIPE_LEFT:  'swipeLeft',
    SWIPE_RIGHT: 'swipeRight',
    SWIPE_UP:    'swipeUp',
