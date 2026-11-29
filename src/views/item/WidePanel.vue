@@ -35,13 +35,35 @@
       <div v-html="paramItem.desc" class="mt-3 mb-1"></div>
    </DefineTemplate>
 
-   <div class="content-wrapper mt-1">
+   <div class="content-wrapper py-0">
       <img v-if="backgroundImage" :src="backgroundImage.url" class="background" :style="BACKGROUND_STYLE"/>
-      <div class="content">
+      <div class="content py-0">
          <div style="clear:both"></div>
-         <!-- nav row -->
-         <v-row class="smThumbRow align-center justify-center flex-nowrap my-5" >
-            <v-col cols="1" class="d-flex flex-shrink-0"/>
+          <!-- origin page and galleries -->
+         <v-row class="d-flex align-center flex-nowrap py-0">
+            <v-col cols="2" class="d-flex flex-grow-0 flex-shrink-0 justify-start py-0">
+               <UserLinkAvatar :user="itemUser" class="ml-2"/>
+            </v-col>
+            <v-col class="flex-grow-1 flex-shrink-0 text-center" style="min-width: 100px; max-width: 100%;">
+               <div> <!-- origin and the single gallery if there is only one -->
+                  <RouterLink v-if="viewStoreVisibleItems" :to="viewStoreVisibleItems.linkUrl" :class="singleOtherGallery ? 'font-weight-bold' : ''">
+                     {{ viewStoreVisibleItems.linkName }}
+                  </RouterLink> 
+                  <span v-if="singleOtherGallery">
+                     | <RouterLink :to="galleryUrl(otherGalleries[0].id)">{{ otherGalleries[0].name }} Gallery</RouterLink>
+                  </span>
+               </div>
+               <div v-if="multipleOtherGalleries"> <!-- other galleries -->
+                  <span v-for="gallery,index in otherGalleries" :key="gallery.id">
+                     <span v-if="index"> | </span>
+                     <RouterLink :to="galleryUrl(gallery.id)">{{ gallery.name }} Gallery</RouterLink>
+                  </span>
+               </div>
+            </v-col>
+            <v-col cols="2" class="d-flex flex-grow-0 flex-shrink-0 justify-end"></v-col>
+         </v-row>
+         <!-- prev/next nav -->
+         <v-row class="align-center justify-center flex-nowrap mb-2 py-0">
             <v-col cols="5" class="d-flex flex-grow-1 flex-shrink-0 justify-end align-center">
                <div v-if="navItems.prev" class="align-self-center mr-2">{{ navItems.prev.name }}</div>
                <div v-if="navItems.prev" @click.stop="swipe(SlideDirection.RIGHT)">
@@ -49,7 +71,7 @@
                   <v-img v-else :src="navItems.prev.primaryImage.thumbUrl" contain :width="navItemWidth(navItems.prev, 75)"/>
                </div>  
             </v-col>
-            <v-col class="d-flex flex-grow-0 flex-shrink-0 justify-center text-no-wrap px-5">
+            <v-col class="d-flex flex-grow-0 flex-shrink-0 justify-center text-no-wrap py-0 px-5">
                <ItemGroupSmThumb v-if="isItemGroup(paramItem)" :item="paramItem" :height="100" class="ml-0" />
                <v-img v-else :src="paramItem.primaryImage.thumbUrl" contain :width="navItemWidth(paramItem, 100)"/>
             </v-col>
@@ -60,7 +82,6 @@
                </div> 
                <div v-if="navItems.next" class="align-self-center ml-2">{{ navItems.next.name }}</div>
             </v-col>
-            <v-col cols="1" class="d-flex flex-shrink-0"/>
          </v-row>
          <!-- image with info beside or below-->
          <div style="position:relative" class="text-left w-100 mx-3">  
@@ -122,7 +143,6 @@
 
 <script setup>
    import { computed, ref } from 'vue'
-   import { useRouter } from 'vue-router'
    import { createReusableTemplate, useWindowSize } from '@vueuse/core'
    import { useUserStore }    from '@/stores/userStore'
    import { useItemMgr }      from '@/stores/itemMgr'
@@ -138,13 +158,12 @@
    import GroupNameLinks      from '@/components/group/GroupNameLinks.vue'
    import UserLinkAvatar      from '@/components/user/avatar/UserLinkAvatar.vue'
    import IconButton          from '@/components/util/IconButton.vue'
-   import { isOwned, isGroup, isPublic, populated, toSortedNameAsc } from '@/utils/utils'
-   import { Emit, ImageType, ItemNavAction, ItemOrigin, Route, SlideDirection } from '@/utils/constants'
+   import { isOwned, isGroup, isPublic, populated } from '@/utils/utils'
+   import { Emit, ImageType, ItemOrigin, Route, SlideDirection } from '@/utils/constants'
 
    const BACKGROUND_STYLE = "opacity: .05;"
    
    const AdditionalImagesType = { ITEM: 'item', IMAGE: 'image' }
-   const router = useRouter()
    const [DefineTemplate, ReuseTemplate] = createReusableTemplate()
    const { width: windowWidth } = useWindowSize()
    const userStore    = useUserStore()
@@ -171,8 +190,6 @@
    })
 
    const additionalImages = computed(() => {
-      console.log("paramItem", paramItem.value)
-
       const images = []
       if (isItemGroup(paramItem.value)) { 
          for (const childItem of paramItem.value.childItems) {
@@ -242,7 +259,6 @@
       return galleries
    })
 
-
    const showAdditionalImages = (additionalImage) => { 
       if (additionalImage.type == AdditionalImagesType.ITEM) { showItem(additionalImage.item) }
       else { showImage(additionalImage.image) }
@@ -259,9 +275,8 @@
    const viewStoreVisibleItems = computed(() => viewStore.getVisibleItems(props.origin))
    const viewStoreItems = computed(() => viewStoreVisibleItems.value ? viewStoreVisibleItems.value.items : [])
    
-   const isItemGroup  = (item) => { return itemMgr.isItemGroup(item) }
+   const isItemGroup = (item) => { return itemMgr.isItemGroup(item) }
    const isOwnedByUser = computed(() => isOwned(paramItem.value, userStore.userId))
-   const linkId     = (item)      => { return item.linkId ? item.linkId : item.id }
    const galleryUrl = (galleryId) => { return Route.GALLERY.url + galleryId }
    
    const imageWidth = computed(() => { return paramItem.value?.primaryImage?.dimensions ? paramItem.value.primaryImage.dimensions.width : 500 })
@@ -331,9 +346,6 @@
    display: block;
    margin-left: auto;
    margin-right: auto;
-}
-.smThumbRow {
-   height: 140px;
 }
 .first-image {
    border: 4px solid black; 
