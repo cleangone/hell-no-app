@@ -63,7 +63,7 @@
    const itemName  = computed(() => currItem.value?.name)
 
    const viewStoreVisibleItems = computed(() => viewStore.getVisibleItems(props.origin))
-   const allItems   = computed(() => viewStoreVisibleItems.value ? viewStoreVisibleItems.value.items : [])
+   const allItems   = computed(() => viewStoreVisibleItems.value?.items ?? [])
    const allItemIds = computed(() => allItems.value.map(item => item.id))
       
    const prev = () => { 

@@ -135,7 +135,7 @@
          }
       }
 
-      viewStore.setVisibleItems(ItemOrigin.WALL, "Art Wall", props.linkUrl ?? Route.HOME.url, navItems) 
+      viewMgr.setVisibleItems(ItemOrigin.WALL, "Art Wall", props.linkUrl ?? Route.HOME.url, navItems) 
       return rows
    }) 
 

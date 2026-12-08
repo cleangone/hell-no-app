@@ -36,7 +36,7 @@
 
    const mobileItem = computed(() => { 
        if (isItemGroup(paramItem.value)) { 
-         const itemGroup = { ...item, childNum: props.child ?? "1" }
+         const itemGroup = { ...paramItem.value, childNum: props.child ?? "1" }
          return itemMgr.extractFromItemGroup(itemGroup) 
       }
       else { return paramItem.value }

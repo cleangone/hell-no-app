@@ -21,7 +21,6 @@
 <script setup>
    import { computed, ref } from 'vue'
    import { useItemMgr }   from '@/stores/itemMgr'
-   import { useViewStore } from '@/stores/viewStore'
    import { useViewMgr }   from '@/stores/viewMgr'
    import ItemThumb        from '@/components/item/thumb/ItemThumb.vue'
    import ItemThumbConfig  from '@/components/item/thumb/ItemThumbConfig.vue'
@@ -30,16 +29,14 @@
    import ThumbSizeButton  from '@/components/util/ThumbSizeButton.vue'
    import { ItemOrigin, Route } from '@/utils/constants'
    
-   const itemMgr   = useItemMgr()
-   const viewStore = useViewStore()
-   const viewMgr   = useViewMgr()
+   const itemMgr = useItemMgr()
+   const viewMgr = useViewMgr()
    
    const invisibleItems = computed(() => {
       const items = [...itemMgr.myInvisibleItems] 
       items.sort(function(a, b){return b.dateContentModified - a.dateContentModified})    
       
-      const itemViewItems = viewMgr.isMobile ? itemMgr.ungroupAndExtractItems(items) : items
-      viewStore.setVisibleItems(ItemOrigin.INVISIBLE, "Invisible Items", Route.INVISIBLE.url, itemViewItems)
+      viewMgr.ungroupAndSetVisibleItems(ItemOrigin.INVISIBLE, "Invisible Items", Route.INVISIBLE.url, itemViewItems)
       return items
    })
 </script>

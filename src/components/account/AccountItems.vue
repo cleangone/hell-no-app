@@ -281,10 +281,10 @@
             }
          }
       }
-
       
       displayItems.sort(function(a, b) {return b.dateModified - a.dateModified}) // most recent modified first
-      return viewStore.setVisibleItems(ItemOrigin.ADMIN, "Admin", Route.USER.url, displayItems)
+      viewMgr.setVisibleItems(ItemOrigin.ADMIN, "Admin", Route.USER.url, displayItems)
+      return displayItems
    })
 
    const groupIdToGroup = computed(() => { return groupStore.getUserGroupsMap(userStore.userId) })

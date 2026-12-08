@@ -138,10 +138,20 @@ export const useViewMgr = defineStore('viewMgr', () => {
       const widths = isXs.value ? ItemMaxLandscapeWidths.xsSizes : ItemMaxLandscapeWidths.sizes 
       return widths.get(thumbSize) 
    }
-      
+
+   function ungroupAndSetVisibleItems(origin, linkName, linkUrl, items, linkId = null) {
+      const ungroupedItems = itemMgr.ungroupAndExtractItems(items)
+      viewStore.setVisibleItems(origin, linkName, linkUrl, items, ungroupedItems, linkId)
+   }
+    
+   function setVisibleItems(origin, linkName, linkUrl, items, linkId = null) {
+      viewStore.setVisibleItems(origin, linkName, linkUrl, items, items, linkId)
+   }
+
    return { init, isMobile, isXs, isWide, isDeskTop, solo, version,
             addHit, itemIsVisibleToUser, itemThumbVisibleToUser, 
             galleryIsVisibleToUser, galleryThumbVisibleToUser, galleryItemCount, 
             getTargetThumbHeight, getItemMaxLandscapeWidth,
+            ungroupAndSetVisibleItems, setVisibleItems,
             logout }
 })

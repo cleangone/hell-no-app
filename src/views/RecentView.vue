@@ -37,7 +37,6 @@
    import { useRoute } from 'vue-router'
    import { useUserStore } from '@/stores/userStore'
    import { useItemMgr }   from '@/stores/itemMgr'
-   import { useViewStore } from '@/stores/viewStore'
    import { useViewMgr }   from '@/stores/viewMgr'
    import ItemThumb        from '@/components/item/thumb/ItemThumb.vue'
    import ItemThumbConfig  from '@/components/item/thumb/ItemThumbConfig.vue'
@@ -50,7 +49,6 @@
    const route = useRoute()
    const userStore = useUserStore()
    const itemMgr   = useItemMgr()
-   const viewStore = useViewStore()
    const viewMgr   = useViewMgr()
    
    const user     = computed(() => route.params.id == Defaults.SITE_ID ? null : userStore.getUser(route.params.id))
@@ -69,14 +67,12 @@
       items = items.filter(item => !itemMgr.isInvisible(item))
       items = toSortedDateContentModifiedDesc(items)
 
-      // const displayItems = viewMgr.isMobile ? itemMgr.ungroupAndExtractItems(items) : items
       const visibleItems = []
       for (const item of items) {
          if (viewMgr.itemThumbVisibleToUser(item)) { visibleItems.push(item) }
       }
 
-      const itemViewItems = viewMgr.isMobile ? itemMgr.ungroupAndExtractItems(visibleItems) : visibleItems
-      viewStore.setVisibleItems(ItemOrigin.RECENT, "Recent Updates", Route.RECENT.url + route.params.id, itemViewItems)
+      viewMgr.ungroupAndSetVisibleItems(ItemOrigin.RECENT, "Recent Updates", Route.RECENT.url + route.params.id, visibleItems)
       return visibleItems
    })
 

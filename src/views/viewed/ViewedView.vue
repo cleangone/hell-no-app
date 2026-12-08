@@ -66,8 +66,8 @@
       if (viewMgr.solo)       { items = items.filter(item => isOwned(item, userStore.userId)) }
       else if (userId.value)  { items = items.filter(item => isOwned(item, userId.value)) }
       
-      const ungroupedItems = viewMgr.isMobile ? itemMgr.ungroupAndExtractItems(items) : items
-      return viewStore.setVisibleItems(ItemOrigin.VIEWED, "Recent Viewed", Route.VIEWED.url + route.params.id, ungroupedItems)
+      viewMgr.ungroupAndSetVisibleItems(ItemOrigin.VIEWED, "Recent Viewed", Route.VIEWED.url + route.params.id, items)
+      return items
    })
 
    const oldestViewedItems = computed(() => toSortedDateViewedAsc(recentViewedItems.value))

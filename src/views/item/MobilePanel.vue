@@ -194,10 +194,9 @@
    const showPrevNext = computed(() => viewStore.isMobileSwipe && !viewMgr.isXs ? showNav.value : false)
    
    const viewStoreVisibleItems = computed(() => showNav.value ? viewStore.getVisibleItems(props.origin) : null)
-   
    const viewStoreItems = computed(() => {
       // console.log("viewStoreItems - viewStoreVisibleItems", viewStoreVisibleItems.value)
-      const items = viewStoreVisibleItems.value?.items ?? []
+      const items = viewStoreVisibleItems.value?.ungroupedItems ?? []
       if (props.origin == ItemOrigin.WALL) {
          // console.log("Getting fullItems for Wall", items)
          return items.map(item => itemStore.getItem(item.id)) 

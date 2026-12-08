@@ -60,11 +60,10 @@
       if (viewMgr.solo) { items = items.filter(item => isOwned(item, userStore.userId)) }
       else { items = items.filter(item => !itemMgr.isInvisible(item)) }
 
-      // console.log("itemMgr", itemMgr) // todo - seems like this is needed to force itemMgr instantiation
-      const ungroupedItems = viewMgr.isMobile ? itemMgr.ungroupAndExtractItems(items) : items
-      ungroupedItems.sort((a, b) => a.name.localeCompare(b.name))
-      return viewStore.setVisibleItems(ItemOrigin.ARTIST, "Artist", Route.ARTIST.url + route.params.id, ungroupedItems)
-   })
+      items.sort((a, b) => a.name.localeCompare(b.name))
+      viewMgr.ungroupAndSetVisibleItems(ItemOrigin.ARTIST, "Artist", Route.ARTIST.url + route.params.id, items)
+      return items
+  })
 </script>
 
 <style>

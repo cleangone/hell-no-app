@@ -199,7 +199,8 @@
          displayItems.push(displayItem) 
       }
       displayItems.sort(function(a, b){return a.position - b.position}) 
-      return viewStore.setVisibleItems(ItemOrigin.ADMIN, "Admin", Route.USER.url, displayItems)
+      viewMgr.setVisibleItems(ItemOrigin.ADMIN, "Admin", Route.USER.url, displayItems)
+      return displayItems
    })
 
    const childGalleries = computed(() => { 
@@ -244,7 +245,8 @@
             else { displayItems.push(displayItem) }
          }
          displayItems.sort(function(a, b){return a.position - b.position}) 
-         return viewStore.setVisibleItems(ItemOrigin.ADMIN, "Admin", Route.USER.url, displayItems)
+         viewMgr.setVisibleItems(ItemOrigin.ADMIN, "Admin", Route.USER.url, displayItems)
+         return displayItems
       },
       set(updatedItemArray) {
          // save the itemIds in the new order

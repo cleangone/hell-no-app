@@ -34,12 +34,15 @@ export const useViewStore = defineStore('view', () => {
 
    const visibleItems = ref(new Map())
    function getVisibleItems(origin) { return visibleItems.value.get(origin) }
-   function setVisibleItems(origin, linkName, linkUrl, items, linkId = null) {
-      visibleItems.value.set(origin, { origin:origin, linkId:linkId, linkName:linkName, linkUrl:linkUrl, items:[...items] })
+   function setVisibleItems(origin, linkName, linkUrl, items, ungroupedItems, linkId) {
+      visibleItems.value.set(origin, { 
+         origin:   origin, 
+         linkName: linkName, 
+         linkUrl:  linkUrl, 
+         linkId:   linkId, 
+         items:    [ ...items ],
+         ungroupedItems: [ ...ungroupedItems ] })
       return items
-   }
-   function updateVisibleItems(origin, items) {
-      if (visibleItems.value.has(origin)) { visibleItems.value.get(origin).items = [...items] }
    }
 
    const searchItems = ref([])
@@ -184,7 +187,7 @@ export const useViewStore = defineStore('view', () => {
    return { 
       isInitialized, init, resetView, getSeconds,
       showSiteWall, setShowSiteWall,
-      getVisibleItems, setVisibleItems, updateVisibleItems, 
+      getVisibleItems, setVisibleItems, 
       searchItems, setSearchItems,
       itemThumbOptions, setItemThumbOptions,      
       thumbSize, setThumbSize,      

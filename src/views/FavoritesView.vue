@@ -24,7 +24,6 @@
    import { useRoute } from 'vue-router'
    import { useUserStore } from '@/stores/userStore'
    import { useItemMgr }   from '@/stores/itemMgr'
-   import { useViewStore } from '@/stores/viewStore'
    import { useViewMgr }   from '@/stores/viewMgr'
    import ExpandItems     from '@/components/item/ExpandItems.vue'
    import ItemThumb       from '@/components/item/thumb/ItemThumb.vue'
@@ -34,7 +33,6 @@
    const route = useRoute()
    const userStore = useUserStore()
    const itemMgr   = useItemMgr()
-   const viewStore = useViewStore()
    const viewMgr   = useViewMgr()
    
    const username = computed(() => route.params.id == Defaults.SITE_ID ? null : userStore.getUsername(route.params.id))
@@ -44,12 +42,13 @@
       if (userStore.userExists && userStore.user.favoriteItems) {
          const favoriteItemIds = userStore.user.favoriteItems
          const items = itemMgr.getItems(favoriteItemIds)
-         const ungroupedItems = viewMgr.isMobile ? itemMgr.ungroupAndExtractItems(items) : items
-         for (const item of ungroupedItems) { 
+         for (const item of items) { 
             if (viewMgr.itemIsVisibleToUser(item)) { visibleItems.push(item) }
          }
       }
-      return viewStore.setVisibleItems(ItemOrigin.FAVORITES, "My Favorites", Route.FAVORITES.url, visibleItems)
+
+      viewMgr.ungroupAndSetVisibleItems(ItemOrigin.FAVORITES, "My Favorites", Route.FAVORITES.url, visibleItems)
+      return visibleItems
    })
 </script>
 

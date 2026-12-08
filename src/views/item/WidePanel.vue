@@ -273,7 +273,6 @@
    }
    
    const viewStoreVisibleItems = computed(() => viewStore.getVisibleItems(props.origin))
-   const viewStoreItems = computed(() => viewStoreVisibleItems.value ? viewStoreVisibleItems.value.items : [])
    
    const isItemGroup = (item) => { return itemMgr.isItemGroup(item) }
    const isOwnedByUser = computed(() => isOwned(paramItem.value, userStore.userId))
@@ -286,8 +285,8 @@
    const artistRole = (artist) => { return (artist.role ? " - " + artist.role : "") }
    
    const navItems = computed(() => { 
-      for (let i=0; i<viewStoreItems.value.length; i++) {
-         const viewStoreItem = viewStoreItems.value[i]
+      for (let i=0; i<props.items.length; i++) {
+         const viewStoreItem = props.items[i]
          // console.log("viewStoreItem", linkId(viewStoreItem), viewStoreItem.childNum)
 
          // can be a link to the groupItem
@@ -295,8 +294,8 @@
              viewStoreItem.linkId == props.item.id && 
                (props.child == null || props.child == viewStoreItem.childNum)) 
          {
-            let prev = i > 0 ? viewStoreItems.value[i-1] : null
-            let next = i < viewStoreItems.value.length - 1 ? viewStoreItems.value[i+1] : null
+            let prev = i > 0 ? props.items[i-1] : null
+            let next = i < props.items.length - 1 ? props.items[i+1] : null
          
             // preload next image (prev probably already been displayed)
             if (next) { 

@@ -251,9 +251,8 @@
          items.sort(function(a, b){return b.dateContentModified - a.dateContentModified}) 
          // localStore.setRecentItems(items) 
       }
-      const ungroupedItems = viewMgr.isMobile ? itemMgr.ungroupAndExtractItems(items) : [...items]
-      viewStore.setVisibleItems(ItemOrigin.RECENT, "Recent Updates", Route.RECENT.url + Defaults.SITE_ID, ungroupedItems)
-      
+
+      viewMgr.ungroupAndSetVisibleItems(ItemOrigin.RECENT, "Recent Updates", Route.RECENT.url + Defaults.SITE_ID, items)
       if (items.length > 10) { items.length = 10 }
       return items
    })
@@ -264,9 +263,7 @@
       let items = [ ...cacheStore.recentViewedPublicItems ]   
       if (viewMgr.solo) { items = items.filter(item => isOwned(item, userStore.userId)) }
             
-      const ungroupedItems = viewMgr.isMobile ? itemMgr.ungroupAndExtractItems(items) : [...items]
-      viewStore.setVisibleItems(ItemOrigin.VIEWED, "Recent Viewed", Route.VIEWED.url + Defaults.SITE_ID, ungroupedItems)
-      
+      viewMgr.ungroupAndSetVisibleItems(ItemOrigin.VIEWED, "Recent Viewed", Route.VIEWED.url + Defaults.SITE_ID, items)
       if (items.length > 10) { items.length = 10 }
       return items
    })

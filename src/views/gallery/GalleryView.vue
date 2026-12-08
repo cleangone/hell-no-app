@@ -95,7 +95,7 @@
 
 <script setup>
    import { computed, onMounted, ref } from 'vue'
-   import { useRoute, useRouter } from 'vue-router'
+   import { useRouter } from 'vue-router'
    import { onIonViewWillEnter, onIonViewWillLeave } from '@ionic/vue'
    import { createReusableTemplate, useWindowSize } from '@vueuse/core'   
    import { useUserStore }    from '@/stores/userStore'
@@ -119,7 +119,6 @@
    import { objAspectRatio } from '@/utils/utils'
    import { ImageType, ItemOrigin, Route } from '@/utils/constants'
   
-   const route = useRoute()
    const router = useRouter()
    const { height: windowHeight } = useWindowSize()
    const [DefineTemplate, ReuseTemplate] = createReusableTemplate()
@@ -214,14 +213,7 @@
       }
    
       displayItems.sort(function(a, b) {return a.position - b.position}) 
-      // const ungroupedItems = viewMgr.isMobile ? itemMgr.ungroupAndExtractItems(displayItems) : displayItems
-      
-      const ungroupedItems = viewMgr.isWide ? displayItems : itemMgr.ungroupAndExtractItems(displayItems)
-      
-      
-      // todo - this needs to handle both grouped ahd ungrouped items
-      viewStore.setVisibleItems(ItemOrigin.GALLERY, galleryName.value + " Gallery", Route.GALLERY.url + props.id, ungroupedItems, props.id)
-      
+      viewMgr.ungroupAndSetVisibleItems(ItemOrigin.GALLERY, galleryName.value + " Gallery", Route.GALLERY.url + props.id, displayItems, props.id)
       return displayItems
    })
 

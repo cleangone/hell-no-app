@@ -111,7 +111,6 @@
    import { useItemMgr }      from '@/stores/itemMgr'
    import { useWallStore }    from '@/stores/wallStore'
    import { useWallMgr }      from '@/stores/wallMgr'
-   import { useViewStore }    from '@/stores/viewStore'
    import { useViewMgr }      from '@/stores/viewMgr'
    import { useCacheStore }   from '@/stores/cacheStore'  
    import RecentGalleryThumbs from '@/components/gallery/thumb/RecentGalleryThumbs.vue'
@@ -132,7 +131,6 @@
    const itemMgr      = useItemMgr()
    const wallStore    = useWallStore()
    const wallMgr      = useWallMgr()
-   const viewStore    = useViewStore()
    const viewMgr      = useViewMgr()
    const cacheStore   = useCacheStore()
    const isPageActive = ref(false)
@@ -217,25 +215,9 @@
       }
 
       const items = [ ...recentItems.value ]
-      const ungroupedItems = viewMgr.isMobile ? itemMgr.ungroupItems(items) : [...items]
-      viewStore.setVisibleItems(ItemOrigin.RECENT, "Recent Updates",  Route.RECENT.url + props.id, ungroupedItems)
-   
+      viewMgr.ungroupAndSetVisibleItems(ItemOrigin.RECENT, "Recent Updates",  Route.RECENT.url + props.id, items)
       return items.length > 10 ? items.slice(0, 10) : items
-
-      // if (items.length > 10) { items.length = 10 }
-      // return items
    })
-
-
-   // watch([isPageActive, recentItems], ([active, items]) => {
-   //    if (!active || !items.length)  { return }
-
-   //    console.log("watch recentItems")
-      
-   //    const ungroupedItems = viewMgr.isMobile ? itemMgr.ungroupItems(items) : [...items]
-   //    viewStore.setVisibleItems(ItemOrigin.RECENT, "Recent Updates", Route.RECENT.url + props.id, ungroupedItems)
-   // }, { immediate: true })
-
 
    const recentViewedItems = computed(() => {
       // console.log("user recentViewedItems", props.id)
@@ -244,16 +226,10 @@
          return []
       }
 
-      let items = [ ...itemMgr.recentViewedPublicItems ]   
-      // let items = [ ...cacheStore.recentViewedPublicItems ]   
+      let items = [ ...itemMgr.recentViewedPublicItems ]    
       items = items.filter(item => isOwned(item, userId.value))      
-      const ungroupedItems = viewMgr.isMobile ? itemMgr.ungroupAndExtractItems(items) : [...items]
-      viewStore.setVisibleItems(ItemOrigin.VIEWED, "Recent Viewed", Route.VIEWED.url + props.id, ungroupedItems)
-      
+      viewMgr.ungroupAndSetVisibleItems(ItemOrigin.VIEWED, "Recent Viewed", Route.VIEWED.url + props.id, items)
       return items.length > 10 ? items.slice(0, 10) : items
-
-      // if (items.length > 10) { items.length = 10 }
-      // return items
    })  
 
    function toRoute(route) {

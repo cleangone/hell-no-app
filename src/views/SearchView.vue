@@ -88,8 +88,7 @@
       const galleries = [ ...galleryIdToGallery.values() ]
       resultGalleries.value = toSortedNameAsc(galleries)
 
-      const itemViewItems = viewMgr.isMobile ? itemMgr.ungroupAndExtractItems(items) : items
-      viewStore.setVisibleItems(ItemOrigin.SEARCH, "Search Results", Route.SEARCH.url, itemViewItems)
+      viewMgr.ungroupAndSetVisibleItems(ItemOrigin.SEARCH, "Search Results", Route.SEARCH.url, items)
       return items
    })
 </script>
