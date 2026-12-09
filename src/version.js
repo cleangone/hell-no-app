@@ -5,6 +5,7 @@
    divergences almost everywhere
 */
 export const versions = [   
+   ["v1.15.0", "12/9/26"],  // Add events
    ["v1.14.2", "11/28/26"], // Add viewStoreVisibleItems.ungroupedItems
    ["v1.14.1", "11/28/26"], // Add prev/next thumbs to wide item view
    ["v1.14.0", "11/27/26"], // Initial mobile version of wide/group item view

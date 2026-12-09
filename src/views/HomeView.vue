@@ -55,6 +55,9 @@
       <RecentGalleryThumbs v-if="recentGalleries.length" :galleries="recentGalleries" 
          :maxRows="recentRows" bypassShowUser class="mb-5"/>
 
+      <!-- events if not solo -->
+      <EventThumbs v-if="!viewMgr.solo" class="mb-5"/>
+
       <!-- groups if user logged in and not solo -->
       <MyGroupThumbs v-if="user && !viewMgr.solo"/>
 
@@ -104,6 +107,7 @@
    import ItemThumbsPanel     from '@/components/item/thumb/ItemThumbsPanel.vue'
    import RecentGalleryThumbs from '@/components/gallery/thumb/RecentGalleryThumbs.vue'
    import MyGroupThumbs       from '@/components/group/thumb/MyGroupThumbs.vue'
+   import EventThumbs         from '@/components/event/EventThumbs.vue'
    import SplitWall           from '@/components/wall/SplitWall.vue'
    import DarkButton          from '@/components/util/DarkButton.vue'
    import Header              from '@/components/util/Header.vue'

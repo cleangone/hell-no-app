@@ -6,6 +6,7 @@ import { useUserStore }    from '@/stores/userStore'
 import { useItemStore }    from '@/stores/itemStore'
 import { useGalleryStore } from '@/stores/galleryStore'
 import { useGroupStore }   from '@/stores/groupStore'
+import { useEventStore }   from '@/stores/eventStore'
 import { useChatStore }    from '@/stores/chat/chatStore'
 import { usePostStore }    from '@/stores/chat/postStore'
 import { useReplyStore }   from '@/stores/chat/replyStore'
@@ -21,6 +22,7 @@ export const useAuthMgr = defineStore('authMgr', () => {
    const itemStore    = useItemStore()
    const galleryStore = useGalleryStore()
    const groupStore   = useGroupStore()
+   const eventStore   = useEventStore()
    const chatStore    = useChatStore()
    const postStore    = usePostStore()
    const replyStore   = useReplyStore()
@@ -80,7 +82,6 @@ export const useAuthMgr = defineStore('authMgr', () => {
 
    const sendPasswordEmail = async (email) => {
       console.log("sendPasswordEmail")
-      // FxxirebaseAuthentication.sendPasswordResetEmail({ email })
       await sendPasswordResetEmail(auth, email)
    }
 
@@ -142,6 +143,7 @@ export const useAuthMgr = defineStore('authMgr', () => {
          itemStore.addListener().catch(err    => console.error("itemStore addListener error",    err)),
          galleryStore.addListener().catch(err => console.error("galleryStore addListener error", err)),
          groupStore.addListener().catch(err   => console.error("groupStore addListener error",   err)),
+         eventStore.addListener().catch(err   => console.error("eventStore addListener error",   err)),
          chatStore.addListener().catch(err    => console.error("chatStore addListener error",    err)),
          hitStore.addListener().catch(err     => console.error("hitStore addListener error",     err)),
          wallStore.addListener().catch(err    => console.error("wallStore addListener error",    err)),

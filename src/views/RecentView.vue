@@ -9,19 +9,6 @@
             <ItemThumbConfig/>
          </template>
       </Header>
-      <v-container class="mt-4 pa-0 pb-3 width-100">
-         <v-row no-gutters class="d-flex align-center flex-nowrap">
-            <v-col v-if="viewMgr.isDeskTop" cols="2" class="flex-grow-0 flex-shrink-0"></v-col>
-            <v-col cols="1" class="flex-grow-1 flex-shrink-0" style="min-width: 100px; max-width: 100%;">
-               <div v-if="viewMgr.isDeskTop" class="title">Recent Updates</div>
-               <RouterLink v-if="username" :to="Route.USER.url + route.params.id">{{ username }}</RouterLink>
-            </v-col>
-            <v-col v-if="viewMgr.isDeskTop" cols="2" class="d-flex flex-grow-0 flex-shrink-0 justify-end">
-               <ThumbSizeButton class="mr-2"/>
-               <ItemThumbConfig/>
-            </v-col>
-         </v-row>
-      </v-container>
       <div class="mt-3 mx-3 w-100">
          <v-row justify="space-around">
             <ItemThumb v-for="item in recentItems" :key="item.id" :item="item" :origin="ItemOrigin.RECENT" 
