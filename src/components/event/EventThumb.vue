@@ -3,9 +3,9 @@
          :class="{ playing: isPlaying }" class="event-card">
       <div :style="{'--reveal-delay': revealDelay, '--clip-x': clipX, '--clip-y': clipY}"
             class="reveal-wrapper position-relative d-flex flex-column text-center">
-         <RouterLink :to="eventUrl">
+         <RouterLink :to="eventUrl" class="thumb-link">
             <!-- <v-img :src="eventImage.thumbUrl"/> -->
-            <CachedImg :src="eventImage.thumbUrl"/>
+            <CachedImg :src="eventImage.thumbUrl" class="thumb-img"/>
          </RouterLink>
          <div v-if="showText" style="position:absolute;" :style="textStyle" :class="textClass" class="text-body-2 w-100 text-white bg-black">
             <span class="font-weight-bold">{{ event.name }}</span>
@@ -128,6 +128,18 @@
 @keyframes expandFromRandomSpot {
   0%   { clip-path: circle(0% at var(--clip-x, 50%) var(--clip-y, 50%)); }
   100% { clip-path: circle(180% at var(--clip-x, 50%) var(--clip-y, 50%));}
+}
+
+.thumb-link {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.reveal-wrapper :deep(.thumb-img) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 </style>
 

@@ -1,6 +1,6 @@
 <template>
    <div class="horizontal-container">   
-      <slot>content</slot>
+      <slot></slot>
    </div>
 </template>
 

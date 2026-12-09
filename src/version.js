@@ -5,6 +5,7 @@
    divergences almost everywhere
 */
 export const versions = [   
+   ["v1.15.1", "12/9/26"],  // Fix EventThumb CachedImage height, empty HorizontalDiv bug
    ["v1.15.0", "12/9/26"],  // Add events
    ["v1.14.2", "11/28/26"], // Add viewStoreVisibleItems.ungroupedItems
    ["v1.14.1", "11/28/26"], // Add prev/next thumbs to wide item view

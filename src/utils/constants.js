@@ -248,7 +248,7 @@ export const ThumbSize = {
 
 export const EventThumbMaxWidths = { // xs is % of width - 3/3/2(small)/2(larger) thumbs/row
    sizes:   new Map([ [ThumbSize.IMG, 200], [ThumbSize.SM, 200], [ThumbSize.MED, 250], [ThumbSize.LG, Defaults.MAX_THUMB_SIDE] ]),
-   xsSizes: new Map([ [ThumbSize.IMG, .28], [ThumbSize.SM, .28], [ThumbSize.MED, .35],  [ThumbSize.LG, .45] ]) 
+   xsSizes: new Map([ [ThumbSize.IMG, .3],  [ThumbSize.SM, .3],  [ThumbSize.MED, .4],  [ThumbSize.LG, .47] ]) 
 }
 export const GalleryThumbMaxWidths = { // xs is % of width - 4/4/3/2 thumbs/row
    sizes:   new Map([ [ThumbSize.IMG, 150], [ThumbSize.SM, 150], [ThumbSize.MED, 200], [ThumbSize.LG, GalleryThumbWidth] ]),
