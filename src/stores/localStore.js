@@ -36,7 +36,10 @@ export const useLocalStore = defineStore('local', () => {
 
    const cameraGalleryId = useLocalStorage('camera-gallery-id', null)
    function setCameraGalleryId(id) { cameraGalleryId.value = id }
-
+   
+   const cameraEventId = useLocalStorage('camera-event-id', null)
+   function setCameraEventId(id) { cameraEventId.value = id }
+   
    const cameraItemState = useLocalStorage('camera-item-state', State.PUBLIC)
    function setCameraItemState(state) { cameraItemState.value = state }
 
@@ -63,5 +66,6 @@ export const useLocalStore = defineStore('local', () => {
    
    return { siteWall, setSiteWall, myWall, setMyWall, 
             appId, resetAppId, deviceId, setDeviceId, 
-            cameraGalleryId, setCameraGalleryId, cameraItemState, setCameraItemState, savedPhotos }
+            cameraGalleryId, setCameraGalleryId, cameraEventId, setCameraEventId, cameraItemState, setCameraItemState, 
+            savedPhotos }
 })

@@ -11,10 +11,8 @@ export const useEventAccess = defineStore('eventAccess', () => {
    const { records, addListener, removeListener } = useFirestoreListener(Table)
 
    async function update(id, data) {
-      console.log("eventAccess.update", id)
       try {
          await updateDoc(eventDoc(id), { ...data, dateModified: serverTimestamp() })
-         console.log("eventAccess.update succeeded", id)
       } 
       catch (err) {
          console.error("eventAccess.update failed", err)

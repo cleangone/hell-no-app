@@ -52,7 +52,5 @@ export const useEventStore = defineStore('event', () => {
    function addItemId(eventId, itemId) {
       eventAccess.update(eventId, { itemIds: arrayUnion(itemId), dateContentModified:serverTimestamp() })}
 
-   function deleteItemId(eventId, itemId) { eventAccess.update(eventId, { itemIds: arrayRemove(itemId) }) }
-
-   return { events, addListener, publicEvents, getEvent, getPublicEvent, addItemId, deleteItemId }
+   return { events, addListener, publicEvents, getEvent, getPublicEvent, addItemId }
 })

@@ -16,16 +16,33 @@
       </div>
       <p v-else>No photo</p>
    </div>
-   <div class="mt-5 d-flex justify-center">
+
+   <div class="mt-5 mx-10 d-flex justify-center">
       <BlueBtn text="Take Photo" @click="takePhoto" class="mr-5"/>
       <BlueBtn v-if="isRecording" text="Stop Recording" @click="stopAudioRecording"/>
       <BlueBtn v-else text="Record Audio" @click="startAudioRecording"/>
       <BlueBtn v-if="currImage" text="Upload" @click="addItem" :disabled="!canUpload" class="ml-5"/>
    </div>
-   <HorizontalDiv class="mt-5 mx-10 d-flex justify-center align-center">
-      <v-select v-model="selectedGalleryId" label="Gallery" :items="galleryOptions" clearable density="compact" hide-details class="mr-5"/>
-      <BlueBtn :text="isPublic ? State.PUBLIC : State.PRIVATE" @click="toggleState" class="my-4"/>
-   </HorizontalDiv>
+   <div class="d-flex justify-center mt-5">
+      <v-expansion-panels class="w-75">
+         <v-expansion-panel>
+            <v-expansion-panel-title>Gallery/Event/Visibility</v-expansion-panel-title>
+            <v-expansion-panel-text>
+               <div class="d-flex justify-left">
+                  <v-select v-model="galleryId" label="Gallery" :items="galleryOptions" clearable density="compact" hide-details/>
+               </div>
+               <div class="mt-2 d-flex justify-left">
+                  <v-select v-model="eventId" label="Event" :items="events" item-title="name" item-value="id" 
+                     clearable :clear-value="null" density="compact" hide-details/>
+               </div>
+               <div class="mt-2 d-flex justify-left">
+                  <v-select v-model="itemState" label="Visibility" :items="[State.PUBLIC, State.PRIVATE]" density="compact" hide-details/>
+               </div>
+            </v-expansion-panel-text>
+         </v-expansion-panel>
+      </v-expansion-panels>
+   </div>
+         
    <div v-if="uploadStatus" class="mt-5 d-flex justify-center">{{ uploadStatus }}</div>
    
    <v-row align-content="start" justify="space-around" density="compact" class="mt-5 mx-2 mb-2">
@@ -51,6 +68,7 @@
    import { getDownloadURL, getMetadata, uploadBytesResumable } from 'firebase/storage'
    import { useUserStore }  from '@/stores/userStore'
    import { useItemStore }  from '@/stores/itemStore'
+   import { useEventStore } from '@/stores/eventStore'
    import { useGalleryMgr } from '@/stores/galleryMgr'
    import { useImageMgr }   from '@/stores/image/imageMgr'
    import { useAudioMgr }   from '@/stores/audioMgr'
@@ -59,7 +77,6 @@
    import BlueBtn       from '@/components/util/BlueBtn.vue'
    import BackButton    from '@/components/util/BackButton.vue'
    import Header        from '@/components/util/Header.vue'
-   import HorizontalDiv from '@/components/util/HorizontalDiv.vue'
    import IconButton    from '@/components/util/IconButton.vue'
    import { dateUuid } from '@/utils/utils'
    import { ImageType, ItemType, Route, State } from '@/utils/constants'
@@ -67,6 +84,7 @@
    const { width: windowWidth } = useWindowSize()
    const userStore    = useUserStore()
    const itemStore    = useItemStore()   
+   const eventStore   = useEventStore()   
    const galleryMgr   = useGalleryMgr()
    const imageMgr     = useImageMgr()
    const audioMgr     = useAudioMgr()
@@ -123,14 +141,21 @@
    const deleteAudio = () => { currImage.value.audioBlob = null }
 
    const galleryOptions = computed(() => galleryMgr.myGalleryOptions)
-   const selectedGalleryId = computed({ 
+   const galleryId = computed({ 
       get() { return localStore.cameraGalleryId },
-      set(galleryId) { localStore.setCameraGalleryId(galleryId) }
+      set(id) { localStore.setCameraGalleryId(id) }
    })
 
-   const itemState = computed(() => localStore.cameraItemState)
-   const isPublic = computed(() => itemState.value == State.PUBLIC)
-   const toggleState = () => { localStore.setCameraItemState(isPublic.value ? State.PRIVATE : State.PUBLIC) }
+   const events  = computed(() => eventStore.publicEvents)
+   const eventId = computed({ 
+      get() { return localStore.cameraEventId },
+      set(id) { localStore.setCameraEventId(id) }
+   })
+
+   const itemState = computed({ 
+      get() { return localStore.cameraItemState },
+      set(state) { localStore.setCameraItemState(state) }
+   })
 
    const showImage = (index) => { currImageIndex.value = index }
    
@@ -224,9 +249,12 @@
                   primaryImage: imageSet,
                }
 
-               if (audioSet?.url) { item.primaryAudio = audioSet }
-               if (selectedGalleryId.value) { item.galleryIds = [ selectedGalleryId.value ] }
+               if (audioSet?.url)   { item.primaryAudio = audioSet }
+               if (galleryId.value) { item.galleryIds = [ galleryId.value ] }
+               if (eventId.value)   { item.eventId = eventId.value }
                itemStore.setItem(item)
+
+               if (eventId.value) { eventStore.addItemId(eventId.value, item.id) }
 
                uploadStatus.value = "Photo uploaded"
                deleteImage(currImageIndex.value)
