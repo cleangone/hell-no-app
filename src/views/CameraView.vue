@@ -3,9 +3,12 @@
 <ion-content :fullscreen="true">
    <Header>
       <template #left><BackButton/></template>
-      <template #title>{{ Route.CAMERA.display }}</template>
-      <template #right><span class="mr-8"></span></template>
+      <template #title>{{ showCamera ? Route.CAMERA.display : "Image Picker" }}</template>
+      <template #right>
+         <IconButton :icon="showCamera?'mdi-image':'mdi-camera'" @click="showCamera=!showCamera" size="med" class="admin-link"/>
+      </template>
    </Header>
+
    <div class="photo-container ion-margin-bottom mx-5">
       <div v-if="currImage" class="position-relative">
          <ion-img :src="currImage.photoUrl" alt="Captured photo"/>
@@ -18,7 +21,8 @@
    </div>
 
    <div class="mt-5 mx-10 d-flex justify-center">
-      <BlueBtn text="Take Photo" @click="takePhoto" class="mr-5"/>
+      <BlueBtn v-if="showCamera" text="Take Photo" @click="takePhoto" class="mr-5"/>
+      <BlueBtn v-else text="Pick Photos" @click="pickPhotos" class="mr-5"/>
       <BlueBtn v-if="isRecording" text="Stop Recording" @click="stopAudioRecording"/>
       <BlueBtn v-else text="Record Audio" @click="startAudioRecording"/>
       <BlueBtn v-if="currImage" text="Upload" @click="addItem" :disabled="!canUpload" class="ml-5"/>
@@ -43,7 +47,7 @@
       </v-expansion-panels>
    </div>
          
-   <div v-if="uploadStatus" class="mt-5 d-flex justify-center">{{ uploadStatus }}</div>
+   <div v-if="status" class="mt-5 d-flex justify-center">{{ status }}</div>
    
    <v-row align-content="start" justify="space-around" density="compact" class="mt-5 mx-2 mb-2">
       <div v-for="(image, index) in localStore.savedPhotos" class="position-relative mb-2">
@@ -61,6 +65,7 @@
    import { computed, ref } from 'vue'
    import { useWindowSize } from '@vueuse/core'
    import { onIonViewWillEnter } from '@ionic/vue'
+   import { Capacitor } from '@capacitor/core'
    import { Camera, CameraResultType, CameraSource } from '@capacitor/camera'
    import { Filesystem, Directory } from '@capacitor/filesystem'
    import { storage } from '@/firebase'
@@ -81,6 +86,7 @@
    import { dateUuid } from '@/utils/utils'
    import { ImageType, ItemType, Route, State } from '@/utils/constants'
   
+   const USER_CANCELLED = "User cancelled photos app"
    const { width: windowWidth } = useWindowSize()
    const userStore    = useUserStore()
    const itemStore    = useItemStore()   
@@ -90,9 +96,10 @@
    const audioMgr     = useAudioMgr()
    const localStore   = useLocalStore()
    const imageHandler = useAddItemImageHandler()
+   const showCamera   = ref(true)  
    const currImageIndex = ref(-1) 
    const canUpload    = ref(true)  
-   const uploadStatus = ref("")  
+   const status       = ref("")  
    const isRecording  = ref(false)
    
    onIonViewWillEnter(() => {
@@ -102,7 +109,7 @@
    })
 
    const takePhoto = async () => {
-      uploadStatus.value = ""
+      status.value = ""
       try {
          const cameraImage = await Camera.getPhoto({
             quality: 90,
@@ -114,7 +121,25 @@
          currImageIndex.value = await saveImage(cameraImage)
       } 
       catch (error) {
-         if (error.errorMessage != "User cancelled photos app") { console.error('takePhoto error', error) }
+         if (error.errorMessage != USER_CANCELLED) { console.error('takePhoto error', error) }
+      }
+   }
+
+   const pickPhotos = async () => {
+      status.value = ""
+      try {
+         const result = await Camera.pickImages({ quality: 90, limit: 10 }) // limit is optional
+         console.log("pickImages successful")
+         await Promise.all(result.photos.map((photo) => savePickedPhoto(photo)))
+      } 
+      catch (error) {
+         if (error.errorMessage != USER_CANCELLED) { 
+            status.value = "Error selecting photos"
+            console.error('pickPhotos error', error) 
+         }
+      }
+      finally {
+         currImageIndex.value = localStore.savedPhotos.length - 1
       }
    }
 
@@ -184,7 +209,7 @@
 
    const addItem = async () => {
       if (!currImage.value || !userStore.userId) {
-         uploadStatus.value = "Upload failed - no image"
+         status.value = "Upload failed - no image"
          return
       }
 
@@ -195,7 +220,7 @@
 
       let audioSet = null
       if (currImage.value.audioBlob) {
-         uploadStatus.value = "Uploading Audio"
+         status.value = "Uploading Audio"
          audioSet = await audioMgr.uploadAudio(currImage.value.audioBlob)
       }
 
@@ -209,7 +234,7 @@
          base64Image = result.data
       }
       if (!base64Image) {
-         uploadStatus.value = "Upload failed - cannot retrieve saved image"
+         status.value = "Upload failed - cannot retrieve saved image"
          return
       }
       
@@ -226,11 +251,11 @@
          (snapshot) => {
             if (snapshot.bytesTransferred && snapshot.totalBytes) {
                const progress = Math.floor((snapshot.bytesTransferred / snapshot.totalBytes) * 100)
-               uploadStatus.value = 'Upload ' + progress + '% done'
+               status.value = 'Upload ' + progress + '% done'
             }
          },
          (error) => {
-            uploadStatus.value = "Upload failed"
+            status.value = "Upload failed"
             console.log("Upload failed", error)
          },
          () => {
@@ -256,7 +281,7 @@
 
                if (eventId.value) { eventStore.addItemId(eventId.value, item.id) }
 
-               uploadStatus.value = "Photo uploaded"
+               status.value = "Photo uploaded"
                deleteImage(currImageIndex.value)
                console.log("waitForThumbUrls")
                imageMgr.waitForThumbUrls(imageSet, imageHandler,  { itemId:item.id })        
@@ -292,6 +317,32 @@
       })
 
       return localStore.savedPhotos.length - 1
+   }
+
+   const savePickedPhoto = async (photo) => {
+      const imageId = dateUuid()
+      const format = photo.format || 'jpeg'
+      const fileDir = Directory.Data
+      const filePath = `saved-photos/${imageId}.${format}`
+
+      // Read the temporary picker file as base64 and write it into Directory.Data
+      const readResult = await Filesystem.readFile({ path: photo.path })
+      await Filesystem.writeFile({
+         directory: fileDir,
+         path: filePath,
+         data: readResult.data,
+         recursive: true,
+      })
+
+      const displaySrc = photo.webPath || Capacitor.convertFileSrc(photo.path)
+      const photoUrl = await createThumb(displaySrc, windowWidth.value)
+
+      localStore.savedPhotos.push({
+         id: imageId,
+         photoUrl,
+         fileDir,
+         filePath,
+      })
    }
 
    const getImageDimensions = (src) => {
