@@ -11,7 +11,7 @@
 
    <div class="photo-container ion-margin-bottom mx-5">
       <div v-if="currImage" class="position-relative">
-         <ion-img :src="currImage.photoUrl" alt="Captured photo"/>
+         <ion-img :src="currImage.thumbUrl" alt="Captured photo"/>
          <div v-if="currImage.audioBlob" class="position-absolute bottom-0 right-0">
             <IconButton icon="mdi-volume-high" @click.stop="playAudio"   size="med" style="background-color:white" class="pa-1 mr-2 mb-2 admin-link"/>  
             <IconButton icon="mdi-volume-mute" @click.stop="deleteAudio" size="med" style="background-color:white" class="pa-1 mr-2 mb-2 admin-link"/> 
@@ -51,7 +51,7 @@
    
    <v-row align-content="start" justify="space-around" density="compact" class="mt-5 mx-2 mb-2">
       <div v-for="(image, index) in localStore.savedPhotos" class="position-relative mb-2">
-         <ion-img :src="image.photoUrl" @click.stop="showImage(index)" :style="{ width:'95px' }"/>
+         <ion-img :src="image.thumbUrl" @click.stop="showImage(index)" :style="{ width:'95px' }"/>
          <div class="position-absolute bottom-0 right-0">
             <IconButton icon="mdi-close-circle" @click.stop="deleteImage(index)" size="med" style="background-color:white" class="admin-link mr-2 mb-2"/>  
          </div>
@@ -215,8 +215,7 @@
 
       const imageSet = imageMgr.createImageSet(ImageType.PRIMARY, userStore.userId)
       const imageRef = storageRef(storage, imageSet.filePath)
-      const dimensions = await getImageDimensions(currImage.value.photoUrl)
-      imageSet.dimensions = dimensions;
+      imageSet.dimensions = currImage.value.dimensions
 
       let audioSet = null
       if (currImage.value.audioBlob) {
@@ -307,13 +306,13 @@
       console.log("savedFile", savedFile)
 
       const base64Url = `data:image/${cameraImage.format};base64,${cameraImage.base64String}`
-      const photoUrl = await createThumb(base64Url, windowWidth.value) 
-
+      const thumbContainer = await createThumb(base64Url) 
       localStore.savedPhotos.push({
          id:       imageId,
-         photoUrl: photoUrl,
-         fileDir:  fileDir,
-         filePath: filePath
+         dimensions: thumbContainer.imgDimensions,
+         thumbUrl: thumbContainer.thumbUrl,
+         fileDir,
+         filePath
       })
 
       return localStore.savedPhotos.length - 1
@@ -335,27 +334,13 @@
       })
 
       const displaySrc = photo.webPath || Capacitor.convertFileSrc(photo.path)
-      const photoUrl = await createThumb(displaySrc, windowWidth.value)
-
+      const thumbContainer = await createThumb(displaySrc)
       localStore.savedPhotos.push({
-         id: imageId,
-         photoUrl,
+         id:       imageId,
+         dimensions: thumbContainer.imgDimensions,
+         thumbUrl: thumbContainer.thumbUrl,
          fileDir,
          filePath,
-      })
-   }
-
-   const getImageDimensions = (src) => {
-      return new Promise((resolve) => {
-         const img = new Image()
-         img.onload = () => {
-            resolve({ width: img.width, height: img.height })
-         };
-         img.onerror = () => {
-            console.log("error getting dimensions")
-            resolve({ })
-         };
-         img.src = src
       })
    }
 
@@ -380,17 +365,24 @@
       }
    }
 
-   const createThumb = (photoUrl, targetWidth, quality = 0.7) => {
+   const createThumb = (photoUrl) => {
       return new Promise((resolve, reject) => {
+         const targetWidth = windowWidth.value
+         const thumbQuality = 0.7
          const img = new Image()
          img.onload = () => {
-            const scale = Math.min(1, targetWidth / img.width)
-            const width = Math.max(1, Math.round(img.width * scale))
-            const height = Math.max(1, Math.round(img.height * scale))
+            const origDimensions = {
+               width:  img.naturalWidth  || img.width,
+               height: img.naturalHeight || img.height,
+            }
+
+            const scale = Math.min(1, targetWidth / origDimensions.width)
+            const thumbWidth  = Math.max(1, Math.round(origDimensions.width  * scale))
+            const thumbHeight = Math.max(1, Math.round(origDimensions.height * scale))
 
             const canvas = document.createElement('canvas')
-            canvas.width = width
-            canvas.height = height
+            canvas.width = thumbWidth
+            canvas.height = thumbHeight
 
             const ctx = canvas.getContext('2d')
             if (!ctx) {
@@ -398,8 +390,11 @@
                return
             }
 
-            ctx.drawImage(img, 0, 0, width, height)
-            resolve(canvas.toDataURL('image/jpeg', quality))
+            ctx.drawImage(img, 0, 0, thumbWidth, thumbHeight)
+            resolve({
+               imgDimensions: origDimensions,
+               thumbUrl: canvas.toDataURL('image/jpeg', thumbQuality),
+            })
          }
          img.onerror = (err) => reject(err)
          img.src = photoUrl
