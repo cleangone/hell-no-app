@@ -22,9 +22,10 @@
    import { computed, onUnmounted, ref, watch } from 'vue'
    import { createGesture } from '@ionic/vue'
    import { useViewStore }  from '@/stores/viewStore'
-   import WidePanel  from './WidePanel.vue'
-   import BackButton from '@/components/util/BackButton.vue'  
-   import Header     from '@/components/util/Header.vue'
+   import WidePanel   from './WidePanel.vue'
+   import ExpandItems from '@/components/item/ExpandItems.vue'
+   import BackButton  from '@/components/util/BackButton.vue'  
+   import Header      from '@/components/util/Header.vue'
    import { SlideDirection } from '@/utils/constants'
    
    const viewStore   = useViewStore()

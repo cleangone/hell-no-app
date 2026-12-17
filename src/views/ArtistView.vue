@@ -5,8 +5,8 @@
       <template #left><BackButton class="mr-8"/></template>
       <template #title>{{ artistFullName }}</template>
       <template #right>
-         <!-- <PlayItems :items="searchItems" buttonClass="mr-1"/> -->
-         <ThumbSizeButton class="mr-1"/>
+         <ExpandItems :items="artistItems" play/>  
+         <ThumbSizeButton class="mx-1"/>
          <ItemThumbConfig/> 
       </template>
    </Header>
@@ -28,7 +28,7 @@
    import { useItemMgr }     from '@/stores/itemMgr'
    import { useViewStore }   from '@/stores/viewStore'
    import { useViewMgr }     from '@/stores/viewMgr'
-   import PlayItems          from '@/components/item/PlayItems.vue'
+   import ExpandItems        from '@/components/item/ExpandItems.vue'
    import ItemThumb          from '@/components/item/thumb/ItemThumb.vue'
    import ItemThumbConfig    from '@/components/item/thumb/ItemThumbConfig.vue'
    import Header             from '@/components/util/Header.vue'

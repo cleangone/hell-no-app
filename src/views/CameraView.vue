@@ -129,7 +129,6 @@
       status.value = ""
       try {
          const result = await Camera.pickImages({ quality: 90, limit: 10 }) // limit is optional
-         console.log("pickImages successful")
          await Promise.all(result.photos.map((photo) => savePickedPhoto(photo)))
       } 
       catch (error) {
@@ -347,7 +346,7 @@
    async function checkConnection() {
       console.log("checkConnection")
       try {
-         // attempt to fetch metadata to test the connection
+         // fetch metadata to test the connection
          const testRef = storageRef(storage, "speakeasy-login.png") // known file
          await getMetadata(testRef)
          canUpload.value = true 

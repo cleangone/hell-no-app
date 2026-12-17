@@ -20,7 +20,7 @@
          <template #left><BackButton :class="backBtnMargin" class="ml-n2"/></template>
          <template #title>{{ galleryName }} Gallery</template>
          <template #right>
-            <PlayItems v-if="!viewMgr.isXs" :items="galleryItems" class="mr-1"/>
+            <ExpandItems v-if="!viewMgr.isXs" :items="galleryItems" play buttonClass="mr-1"/>
             <ThumbSizeButton class="mr-1"/>
             <ItemThumbConfig/> 
          </template>
@@ -51,7 +51,7 @@
                         <GalleryParentLink :gallery="gallery" style="text-align:center"/>
                      </v-col>
                      <v-col cols="2" class="d-flex justify-end align-center flex-grow-0 flex-shrink-0 ">
-                        <PlayItems :items="galleryItems" :backgroundImage="backgroundImage" buttonClass="mr-2"/>
+                        <ExpandItems :items="galleryItems" :backgroundImage="backgroundImage" play buttonClass="mr-2"/>
                         <ThumbSizeButton class="mx-n1"/>
                         <CopyLink :route="Route.GALLERY.name" :id="galleryId"/>
                         <ItemThumbConfig/>
@@ -107,7 +107,7 @@
    import GalleryParentLink   from './GalleryParentLink.vue'
    import GalleryThumb        from '@/components/gallery/thumb/GalleryThumb.vue'
    import EditGalleryCard     from '@/components/gallery/EditGalleryCard.vue'
-   import PlayItems           from '@/components/item/PlayItems.vue'
+   import ExpandItems         from '@/components/item/ExpandItems.vue'
    import AddItemDialog       from '@/components/item/crud/AddItemDialog.vue'
    import ItemThumb           from '@/components/item/thumb/ItemThumb.vue'
    import ItemThumbConfig     from '@/components/item/thumb/ItemThumbConfig.vue'

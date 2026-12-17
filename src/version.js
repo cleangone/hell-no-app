@@ -5,6 +5,7 @@
    divergences almost everywhere
 */
 export const versions = [   
+   ["v1.17.0", "12/16/26"], // Add pinch-zoom
    ["v1.16.1", "12/10/26"], // Fix picked photo dimensions issue
    ["v1.16.0", "12/10/26"], // Add photo picker
    ["v1.15.2", "12/9/26"],  // Add event to Camera upload
