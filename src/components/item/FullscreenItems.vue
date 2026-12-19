@@ -3,52 +3,45 @@
       <img v-if="backgroundImage" :src="backgroundImage.url" class="fullscreen-background-img"/>
       <div class="fullscreen-content">
          <!-- top row of controls -->
-         <div v-if="multipleItems" class="text-center fullscreen-text ml-1">
-            <v-row v-if="viewMgr.isWide" no-gutters class="d-flex align-center flex-nowrap mt-2 width-100">
-               <v-col v-if="viewMgr.isWide" cols="2" class="d-flex justify-start flex-grow-0 flex-shrink-0"></v-col>
-               <v-col v-if="viewMgr.isWide" cols="1" class="flex-grow-1 flex-shrink-0" style="min-width: 100px; max-width: 100%;">
-                  <span class="mx-2">{{ currItem?.name }}</span>
-                  <IconButton v-if="isPlaying" icon="mdi-pause" @click="pause()"/>
-                  <IconButton v-else icon="mdi-play" @click="play()"/>
-               </v-col>
-               <v-col cols="2" class="d-flex justify-end align-center flex-grow-0 flex-shrink-0 flex-column">
-                  <span v-if="isPlaying && countdownDisplay">{{ countdownDisplay }}</span>                  
-                  <IconButton icon="mdi-close" @click="$emit(Emit.DONE)"/>
-               </v-col>
-            </v-row>
-            <v-row v-else no-gutters class="d-flex align-center flex-nowrap mt-2 width-100">
-               <v-col cols="1" class="d-flex justify-start align-center flex-grow-0 flex-shrink-0">
-                  <IconButton v-if="isPlaying" icon="mdi-pause" @click="pause()" med/>
-                  <IconButton v-else icon="mdi-play" @click="play()" med/>
+         <div class="text-center fullscreen-text ml-1">
+            <v-row no-gutters class="d-flex align-center flex-nowrap width-100">
+               <v-col :cols="viewMgr.isXs?'1':'2'" class="d-flex justify-start align-center flex-grow-0 flex-shrink-0">
+                  <IconButton icon="mdi-chevron-left" @click="$emit(Emit.DONE)" class="back-btn"/>
                </v-col>
                <v-col class="d-flex justify-center align-center flex-grow-1 flex-shrink-0" style="min-width: 100px; max-width: 100%;">
-                  <IconButton icon="mdi-chevron-left" @click="prev()" med compact class="mx-n1"/>
+                  <IconButton v-if="multipleItems" icon="mdi-chevron-left" @click="prev()" med compact class="mx-n1"/>
                   {{ currItem?.name }}
-                  <IconButton icon="mdi-chevron-right" @click="next()" med compact class="mx-n1"/>
+                  <IconButton v-if="multipleItems" icon="mdi-chevron-right" @click="next()" med compact class="mx-n1"/>
                </v-col>
-               <v-col cols="1" class="d-flex justify-end align-center flex-grow-0 flex-shrink-0">
-                  <IconButton icon="mdi-close" @click="$emit(Emit.DONE)" med/>
-               </v-col>
+               <v-col :cols="viewMgr.isXs?'1':'2'" class="d-flex justify-end align-center flex-grow-0 flex-shrink-0">
+                  <span v-if="multipleItems && isPlaying && countdownDisplay && !viewMgr.isXs">{{ countdownDisplay }}</span>                  
+                  <IconButton v-if="multipleItems && isPlaying" icon="mdi-pause" @click="pause()" med/>
+                  <IconButton v-else-if="multipleItems" icon="mdi-play" @click="play()" med/>
+               </v-col>              
             </v-row>
-         </div>
-         <div v-else class="text-center mx-4">{{ currItem?.name }}</div>  
+         </div>  
           <!-- image -->
-         <div class="fullscreen-slider">
-            <div v-if="currItem" class="slider-wrapper" ref="slideEle" :class="transition" >
-               <div class="swipe-box h-100 w-100">
-                  <transition name="slide">
-                     <div :key="currItem.id" class="fullscreen-image-slide">
-                        <img :src="currItem.primaryImage.url" draggable="false"
-                           :style="{
-                              transform: `translate3d(${panX}px, ${panY}px, 0) scale(${scale})`,
-                              transition: isGesturing ? 'none' : 'transform 0.15s ease-out',
-                              willChange: isGesturing ? 'transform' : 'auto'}"
-                           @pointerdown="onPointerDown" @pointermove="onPointerMove"
-                           @pointerup="onPointerUp" @pointercancel="onPointerUp"
-                           class="zoomable-image"/>
-                     </div>
-                  </transition>
+         <div class="position-relative">
+            <div class="fullscreen-slider">
+               <div v-if="currItem" class="slider-wrapper" ref="slideEle" :class="transition" >
+                  <div class="swipe-box h-100 w-100">
+                     <transition name="slide">
+                        <div :key="currItem.id" class="fullscreen-image-slide">
+                           <img :src="currItem.primaryImage.url" draggable="false"
+                              :style="{
+                                 transform: `translate3d(${panX}px, ${panY}px, 0) scale(${scale})`,
+                                 transition: isGesturing ? 'none' : 'transform 0.15s ease-out',
+                                 willChange: isGesturing ? 'transform' : 'auto'}"
+                              @pointerdown="onPointerDown" @pointermove="onPointerMove"
+                              @pointerup="onPointerUp" @pointercancel="onPointerUp"
+                              class="zoomable-image"/>
+                        </div>
+                     </transition>
+                  </div>
                </div>
+            </div>
+            <div v-if="isPlaying && countdownDisplay && viewMgr.isXs" class="countdown-overlay fullscreen-text">
+               {{ countdownDisplay }}    
             </div>
          </div>
       </div>
@@ -108,8 +101,6 @@
       clearTimer() 
       if (gesture.value) { gesture.value.destroy() }
    })
-
-   // watch(isFullscreen, (newValue) => { if (!newValue) { emit(Emit.DONE) } })
 
    watch(slideEle, (ele) => {
       if (ele) {
@@ -284,14 +275,27 @@
 .fullscreen-content {
    position: relative;
    width: 100%;
-   padding: 2rem 0 0 0;
    z-index: 1;
+   padding-top: env(safe-area-inset-top, 0px);
 }
 .fullscreen-text {
-   color: var(--c-link-light)  !important;
+   color: #F5F5F5  !important; /* vuetify grey-lighten-4 */
 }
 .fullscreen-text .v-btn {
-   color: inherit;
+   color: var(--c-link-light)  !important;
+}
+
+.countdown-overlay {
+   position: absolute;
+   top: 0;
+   right: 0;
+   width: 3.5em;
+   text-align: right;
+   line-height: 0.6;
+   padding-bottom: 0.45em;
+   background-color: black;
+   z-index: 2;
+   border-bottom-left-radius: 8px;
 }
 
 .fullscreen-slider {

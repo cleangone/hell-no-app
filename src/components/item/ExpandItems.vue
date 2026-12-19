@@ -1,6 +1,6 @@
 <template>
    <div v-if="div" @click="showFullscreen=true" class="w-100 pb-5" v-bind="$attrs">
-     <v-btn :icon="icon" variant="text" density="compact" class="blue-dk div-btn ma-1 pa-1"/>
+     <IconButton :icon="icon" compact buttonClass="ma-1 pa-1"/> 
    </div>
    <IconButton v-else @click="showFullscreen=true" :icon="icon" sm :buttonClass="buttonClass"/> 
    
@@ -24,8 +24,5 @@
    const icon = computed(() => props.play ? "mdi-play" : "mdi-arrow-expand")
 </script>
 
-<style scoped>
-.div-btn { 
-   background-color: white; 
-}
+<style>
 </style>

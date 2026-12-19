@@ -1,5 +1,6 @@
 <template>
-   <div> <!-- origin page and galleries -->
+   <!-- origin page and galleries -->
+   <div> 
       <span style="text-align:center">
          <div v-if="showNav"> <!-- origin page and gallery if there is only one -->
             <RouterLink v-if="viewStoreVisibleItems" :to="viewStoreVisibleItems.linkUrl" :class="singleOtherGallery ? 'font-weight-bold' : ''">
@@ -17,7 +18,8 @@
          </div>
       </span>
    </div>
-   <div v-if="showPrevNext"> <!-- prev/next -->
+   <!-- prev/next -->
+   <div v-if="showPrevNext"> 
       <v-row class="align-center justify-center flex-nowrap my-1" >
          <v-col cols="6" class="d-flex flex-grow-1 flex-shrink-0 justify-end align-center px-0">
             <RouterLink v-if="navItems.prev" :to="prevItemUrl">{{ navItems.prev.name }}</RouterLink>  
@@ -30,16 +32,17 @@
    </div>
    <div style="position:relative" class="w-100 ml-1 mr-4" ref="imageDivRef">  
       <!-- swipe/scroll top item - swipe x, fade out if scroll y -->
-      <Transition name="fade">
+      <!-- <Transition name="fade">
          <div v-if="swipeVisible" ref="swipeEleRef" :style="{zIndex: 10}" class="center d-flex justify-center position-relative">  
             <SwipeItem v-for="item in swipeItems" :key="item.id" :item="item" v-on:done="onSwipeDone"
                :canSwipeLeft="navItems.next!=null" :canSwipeRight="navItems.prev!=null"
                v-on:swipeLeft="onSwipeLeftStarted" v-on:swipeRight="onSwipeRightStarted" 
                class="itemSwipe" :style="itemSwipeWidthStyle"/>
          </div>
-      </Transition>
+      </Transition> -->
+     
       <!-- infinite scroll -->
-      <div v-if="scrollVisible" class="ml-2 mr-4"> 
+      <div class="ml-2 mr-4">  
         <MobileItem :item="props.item" :items="viewStoreItems"/>
          <template v-for="item in scrollItems" :key="item.id">
             <div v-if="item.id != props.item.id" class="mt-5">
@@ -63,33 +66,33 @@
 
 <script setup>
    import { computed, onMounted, ref, watch } from 'vue'
-   import { useWindowSize } from '@vueuse/core'
+   // import { useWindowSize } from '@vueuse/core'
    import { useItemStore }    from '@/stores/itemStore'
    import { useItemMgr }      from '@/stores/itemMgr'
    import { useGalleryStore } from '@/stores/galleryStore'
    import { useViewStore }    from '@/stores/viewStore'
    import { useViewMgr }      from '@/stores/viewMgr'
    import MobileItem          from './MobileItem.vue'
-   import SwipeItem           from '@/components/item/SwipeItem.vue'
+   // import SwipeItem           from '@/components/item/SwipeItem.vue'
    import { Emit, ItemNavAction, ItemOrigin, Route } from '@/utils/constants'
 
    const props = defineProps({ item: Object, origin: String, nav: String })
    const emit  = defineEmits([ Emit.ITEM ])
   
-   const { width: windowWidth } = useWindowSize()
+   // const { width: windowWidth } = useWindowSize()
    const itemStore    = useItemStore()
    const itemMgr      = useItemMgr()
    const galleryStore = useGalleryStore()
    const viewStore    = useViewStore()
    const viewMgr      = useViewMgr()
    const swipeEleRef    = ref(null)
-   const swipeVisible   = ref(true)
-   const scrollVisible  = ref(false)
+   // const swipeVisible   = ref(true)
+   // const scrollVisible  = ref(false)
    const showNav        = ref(false)
    const currItem       = ref(null)
    const swipeItems     = ref([])
    const swipeBotItem   = ref(null)
-   const swipeDirection = ref(Emit.SWIPE_LEFT)
+   // const swipeDirection = ref(Emit.SWIPE_LEFT)
    
    onMounted(async() => {
       console.log("onMounted - origin", props.origin)
@@ -128,32 +131,32 @@
       }
    })
 
-   let startX = 0;
-   let startY = 0;
-   const handlePointerDown = (event) => {
-      if (swipeVisible.value) {
-         startX = event.clientX
-         startY = event.clientY
+   // let startX = 0;
+   // let startY = 0;
+   // const handlePointerDown = (event) => {
+   //    if (swipeVisible.value) {
+   //       startX = event.clientX
+   //       startY = event.clientY
 
-         window.addEventListener('pointermove', handlePointerMove)
-         window.addEventListener('pointerup', handlePointerUp, { once: true })
-      }
-   }
+   //       window.addEventListener('pointermove', handlePointerMove)
+   //       window.addEventListener('pointerup', handlePointerUp, { once: true })
+   //    }
+   // }
 
-   const handlePointerMove = (event) => {
-      const deltaX = event.clientX - startX
-      const deltaY = event.clientY - startY
-      if (Math.abs(deltaY) > 10 && Math.abs(deltaY) > Math.abs(deltaX)) {
-         console.log('deltaY', deltaY)
-         swipeVisible.value = false
-         scrollVisible.value = true 
-         window.removeEventListener('pointermove', handlePointerMove)
-      }
-   }
+   // const handlePointerMove = (event) => {
+   //    const deltaX = event.clientX - startX
+   //    const deltaY = event.clientY - startY
+   //    if (Math.abs(deltaY) > 10 && Math.abs(deltaY) > Math.abs(deltaX)) {
+   //       console.log('deltaY', deltaY)
+   //       swipeVisible.value = false
+   //       scrollVisible.value = true 
+   //       window.removeEventListener('pointermove', handlePointerMove)
+   //    }
+   // }
 
-   const handlePointerUp = () => {
-      window.removeEventListener('pointermove', handlePointerMove)
-   }
+   // const handlePointerUp = () => {
+   //    window.removeEventListener('pointermove', handlePointerMove)
+   // }
 
    const originGalleryId = computed(() => {  
       return props.origin == ItemOrigin.GALLERY ? viewStoreVisibleItems.value?.linkId : null      
@@ -226,12 +229,12 @@
             // if at either end, preload the only possible direction to swipe/arrow 
             // in middle, user swiping or arrowing in a direction will prob continue that way 
             // if prediction wrong, correct bottom will be set at beginning of swipe
-            setTimeout(() => { // delay prevents flash of top image
-               if (prev || next) {
-                  swipeBotItem.value = 
-                     (next && (prev == null || swipeDirection.value == Emit.SWIPE_LEFT)) ? next : prev     
-               }
-            }, 200)
+            // setTimeout(() => { // delay prevents flash of top image
+            //    if (prev || next) {
+            //       swipeBotItem.value = 
+            //          (next && (prev == null || swipeDirection.value == Emit.SWIPE_LEFT)) ? next : prev     
+            //    }
+            // }, 200)
 
             return { prev: prev, next: next }
          } 
@@ -245,7 +248,7 @@
    
    const setScrollEndIndex = (startIndex) => { scrollEndIndex.value = viewStoreItems.value.length > startIndex + 2 ? startIndex + 2 : viewStoreItems.value.length } 
    const initializeScrollItems = () => { 
-      console.log("initializeScrollItems")
+      // console.log("initializeScrollItems")
       scrollItems.value.push(...getNewScrollItems(getScrollStartIndex())) 
    }
 
@@ -294,27 +297,27 @@
    }
 
    // --- Swipe ----------------------------------------------------------------- 
-   const imageWidth = computed(() => { return props.item.primaryImage?.dimensions?.width ?? 500 })
-   const itemSwipeWidth = computed(() => Math.min(windowWidth.value, imageWidth.value))
-   const itemSwipeWidthStyle = computed(() => "width:" + itemSwipeWidth.value +  "px")
-   const onSwipeLeftStarted  = (itemName) => { swipeBotItem.value = navItems.value.next }
-   const onSwipeRightStarted = (itemName) => { swipeBotItem.value = navItems.value.prev }
+   // const imageWidth = computed(() => { return props.item.primaryImage?.dimensions?.width ?? 500 })
+   // const itemSwipeWidth = computed(() => Math.min(windowWidth.value, imageWidth.value))
+   // const itemSwipeWidthStyle = computed(() => "width:" + itemSwipeWidth.value +  "px")
+   // const onSwipeLeftStarted  = (itemName) => { swipeBotItem.value = navItems.value.next }
+   // const onSwipeRightStarted = (itemName) => { swipeBotItem.value = navItems.value.prev }
    
-   const onSwipeDone = (swipeEmit, itemName) => {
-      setTimeout(() => { // delay actions so swipe finishes smoothly 
-         // console.log("onSwipeDone")
-         swipeDirection.value = swipeEmit
-         let newItem = null
-         if (swipeEmit == Emit.SWIPE_LEFT && navItems.value.next) { newItem = navItems.value.next } 
-         else if (swipeEmit == Emit.SWIPE_RIGHT && navItems.value.prev) { newItem = navItems.value.prev } 
+   // const onSwipeDone = (swipeEmit, itemName) => {
+   //    setTimeout(() => { // delay actions so swipe finishes smoothly 
+   //       // console.log("onSwipeDone")
+   //       swipeDirection.value = swipeEmit
+   //       let newItem = null
+   //       if (swipeEmit == Emit.SWIPE_LEFT && navItems.value.next) { newItem = navItems.value.next } 
+   //       else if (swipeEmit == Emit.SWIPE_RIGHT && navItems.value.prev) { newItem = navItems.value.prev } 
 
-         if (newItem) { 
-            currItem.value = newItem
-            viewMgr.addHit(linkId(newItem))
-            emit(Emit.ITEM, newItem)
-         } 
-      }, 300)
-   }
+   //       if (newItem) { 
+   //          currItem.value = newItem
+   //          viewMgr.addHit(linkId(newItem))
+   //          emit(Emit.ITEM, newItem)
+   //       } 
+   //    }, 300)
+   // }
 </script>
 
 <style>

@@ -112,6 +112,7 @@
    import ItemThumb           from '@/components/item/thumb/ItemThumb.vue'
    import ItemThumbConfig     from '@/components/item/thumb/ItemThumbConfig.vue'
    import UserLinkAvatar      from '@/components/user/avatar/UserLinkAvatar.vue'
+   import BackButton          from '@/components/util/BackButton.vue'  
    import Header              from '@/components/util/Header.vue'
    import EditButton          from '@/components/util/EditButton.vue'
    import CopyLink            from '@/components/util/CopyLink.vue'

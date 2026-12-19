@@ -36,8 +36,6 @@
    import { useRoute, useRouter } from 'vue-router'
    import { useIonRouter } from '@ionic/vue'
    import { Badge } from '@capawesome/capacitor-badge'
-   import { Head } from '@unhead/vue/components'
-   import { useDark, useToggle } from '@vueuse/core'
    import { useAuthMgr }      from '@/stores/authMgr'
    import { useUserStore }    from '@/stores/userStore'
    import { useNotificationStore } from '@/stores/notificationStore'
@@ -45,13 +43,8 @@
    import { useViewMgr }      from '@/stores/viewMgr'
    import { useLocalStore }   from '@/stores/localStore'
    import Icon                from '@/components/util/icon/Icon.vue'
-   import ToggleIcon          from '@/components/util/icon/ToggleIcon.vue'
-   import IconButton          from '@/components/util/IconButton.vue'
-   import ViewedSortButton    from '@/views/viewed/ViewedSortButton.vue'
-   import { handleError }     from '@/utils/utils'
    import { daysOld }         from '@/utils/dateUtils'
-   import { Defaults, Route, ThumbType } from '@/utils/constants'
-   import { versions }   from '@/version'
+   import { Defaults, Route } from '@/utils/constants'
 
    const route  = useRoute()
    const router = useRouter()
@@ -100,12 +93,8 @@
 
    const isRoute     = (route)     => { return currentRouteName.value == route.name }
    const inRoutes    = (...routes) => { return routes.map(route => route.name).includes(currentRouteName.value) }  
-   const toRoute     = (route)     => { 
-      console.log("app toRoute", route.name)
-      ionRouter.push(route.url) }
-   const toRouteUrl  = (routeUrl)  => { 
-      console.log("app toRouteUrl", routeUrl)
-      ionRouter.push(routeUrl) }
+   const toRoute     = (route)     => { ionRouter.push(route.url) }
+   const toRouteUrl  = (routeUrl)  => { ionRouter.push(routeUrl) }
    const toSiteRoute = (route)     => { ionRouter.push(route.url + Defaults.SITE_ID) }
 
    const user = computed(() => { 
@@ -120,40 +109,10 @@
       console.log("app toUserRoute")
       toRouteUrl(Route.USER.url + userId.value)  }
 
-   // const userOwnerId = computed(() => userStore.user.ownerId) 
-   
-   // const displayName = computed(() => {
-   //    const currUser = user.value // ugly - check user, which drives update of localStore.soloMode
-   //    return localStore.soloMode ? "Solo" : (currUser ? currUser.firstName : "")
-   // })
-
-   const homeTitle = computed(() => 
-      viewMgr.solo && user.value ? (user.value.displayName ?? user.value.username) : "Hell-No Gallery")
-
-   const version = computed(() => { return versions[0][0] })
-   const userAgent = computed(() => navigator.userAgent)
-   const maxTouchPoints = computed(() => navigator.maxTouchPoints)  
-   const isStandalone = computed(() => window.matchMedia('(display-mode: standalone)').matches)
-   const appEnv = computed(() => { 
-      // logStore.jsonInfo("navigator", 
-         // { maxTouchPoints: navigator.maxTouchPoints, platform: navigator.platform, userAgent: navigator.userAgent })
-      
-      const installed = isStandalone.value ? "Installed" : ""
-      const iosDevice = navigator.userAgent.match(/iPhone|iPad|iPod/) // ipad no longer matches
-      return installed + (installed.length && iosDevice ? " on " : "") + (iosDevice ? iosDevice : "")
-   })
-
    const username = computed(() => {
       let owner = userStore.getUser(route.params.id)
       return owner ? owner.username : "User" 
    })
-
-   const toggleSoloMode = () => {   
-      const settings = { ...user.value.settings }
-      settings.soloMode = settings.soloMode ? false : true 
-      userStore.updateSettings(settings)
-      toRoute(Route.HOME)
-   }
 
    const setBadge = async (count) => {
       console.log("setBadge", count)
@@ -172,8 +131,6 @@
          console.error('Failed to set badge:', error)
       }
    }
-   
-   const logout = () => { viewMgr.logout() }
 </script>
 
 <style>

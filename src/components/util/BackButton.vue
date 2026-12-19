@@ -8,7 +8,7 @@
    const ionRouter = useIonRouter()
 </script>
 
-<style scoped>
+<style>
 .back-btn :deep(.v-icon) {
   font-size: 1.75rem; 
 }
