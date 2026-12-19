@@ -18,8 +18,7 @@
             </v-col>
             <v-col v-if="viewMgr.isDeskTop" cols="2" class="d-flex flex-grow-0 flex-shrink-0 justify-end">
                <ViewedSortButton class="mr-2"/>
-               <ThumbSizeButton class="mr-2"/>
-               <ItemThumbConfig/>
+               <ThumbSizeButton/>
             </v-col>
          </v-row>
       </v-container>
@@ -41,7 +40,6 @@
    import { useViewStore } from '@/stores/viewStore'
    import { useViewMgr }   from '@/stores/viewMgr'
    import ItemThumb        from '@/components/item/thumb/ItemThumb.vue'
-   import ItemThumbConfig  from '@/components/item/thumb/ItemThumbConfig.vue'
    import BackButton       from '@/components/util/BackButton.vue'  
    import Header           from '@/components/util/Header.vue'
    import ThumbSizeButton  from '@/components/util/ThumbSizeButton.vue'  

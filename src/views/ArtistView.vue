@@ -7,7 +7,6 @@
       <template #right>
          <ExpandItems :items="artistItems" play/>  
          <ThumbSizeButton class="mx-1"/>
-         <ItemThumbConfig/> 
       </template>
    </Header>
    <v-container style="width: 100%">
@@ -30,7 +29,6 @@
    import { useViewMgr }     from '@/stores/viewMgr'
    import ExpandItems        from '@/components/item/ExpandItems.vue'
    import ItemThumb          from '@/components/item/thumb/ItemThumb.vue'
-   import ItemThumbConfig    from '@/components/item/thumb/ItemThumbConfig.vue'
    import Header             from '@/components/util/Header.vue'
    import ThumbSizeButton    from '@/components/util/ThumbSizeButton.vue'
    import { isOwned }     from '@/utils/utils'  

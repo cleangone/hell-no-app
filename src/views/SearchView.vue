@@ -7,7 +7,6 @@
          <template #right>
             <SortButton :sortByDate="sortByDate" @click="sortByDate=!sortByDate" class="mr-1"/>
             <ThumbSizeButton class="mr-1"/>
-            <ItemThumbConfig class="mr-2"/>
          </template>
       </Header>
       <v-row class="d-flex justify-start align-center mt-2 mx-5">
@@ -36,7 +35,6 @@
    import { useViewMgr }      from '@/stores/viewMgr'
    import GalleryThumb        from '@/components/gallery/thumb/GalleryThumb.vue'
    import ItemThumb        from '@/components/item/thumb/ItemThumb.vue'
-   import ItemThumbConfig  from '@/components/item/thumb/ItemThumbConfig.vue'
    import Header           from '@/components/util/Header.vue'
    import BackButton       from '@/components/util/BackButton.vue'  
    import BlueBtn          from '@/components/util/BlueBtn.vue'

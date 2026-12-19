@@ -21,8 +21,7 @@
          <template #title>{{ galleryName }} Gallery</template>
          <template #right>
             <ExpandItems v-if="!viewMgr.isXs" :items="galleryItems" play buttonClass="mr-1"/>
-            <ThumbSizeButton class="mr-1"/>
-            <ItemThumbConfig/> 
+            <ThumbSizeButton/> 
          </template>
       </Header>
       <div v-if="viewMgr.isMobile">
@@ -54,7 +53,6 @@
                         <ExpandItems :items="galleryItems" :backgroundImage="backgroundImage" play buttonClass="mr-2"/>
                         <ThumbSizeButton class="mx-n1"/>
                         <CopyLink :route="Route.GALLERY.name" :id="galleryId"/>
-                        <ItemThumbConfig/>
                         <EditButton v-if="canEdit" @click="showEditGalleryDialog=true" class="mx-n2"/>
                      </v-col>
                   </v-row>
@@ -110,7 +108,6 @@
    import ExpandItems         from '@/components/item/ExpandItems.vue'
    import AddItemDialog       from '@/components/item/crud/AddItemDialog.vue'
    import ItemThumb           from '@/components/item/thumb/ItemThumb.vue'
-   import ItemThumbConfig     from '@/components/item/thumb/ItemThumbConfig.vue'
    import UserLinkAvatar      from '@/components/user/avatar/UserLinkAvatar.vue'
    import BackButton          from '@/components/util/BackButton.vue'  
    import Header              from '@/components/util/Header.vue'

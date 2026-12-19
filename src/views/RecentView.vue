@@ -4,10 +4,7 @@
       <Header>
          <template #left><BackButton class="mr-8"/></template>
          <template #title>{{ Route.RECENT.display }}</template>
-         <template #right>
-            <ThumbSizeButton class="mr-1"/>
-            <ItemThumbConfig/>
-         </template>
+         <template #right><ThumbSizeButton/></template>
       </Header>
       <div class="mt-3 mx-3 w-100">
          <v-row justify="space-around">
@@ -26,7 +23,6 @@
    import { useItemMgr }   from '@/stores/itemMgr'
    import { useViewMgr }   from '@/stores/viewMgr'
    import ItemThumb        from '@/components/item/thumb/ItemThumb.vue'
-   import ItemThumbConfig  from '@/components/item/thumb/ItemThumbConfig.vue'
    import BackButton       from '@/components/util/BackButton.vue'  
    import Header           from '@/components/util/Header.vue'
    import ThumbSizeButton  from '@/components/util/ThumbSizeButton.vue'

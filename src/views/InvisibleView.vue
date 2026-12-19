@@ -4,10 +4,7 @@
    <Header>
       <template #left><BackButton class="mr-8"/></template>
       <template #title>My Invisible Items</template>
-      <template #right>
-         <ThumbSizeButton class="mr-1"/>
-         <ItemThumbConfig/> 
-      </template>
+      <template #right><ThumbSizeButton/></template>
    </Header>
    <v-container class="mt-3 ml-1 mr-5 w-100">
       <v-row justify="space-around">
@@ -23,7 +20,6 @@
    import { useItemMgr }   from '@/stores/itemMgr'
    import { useViewMgr }   from '@/stores/viewMgr'
    import ItemThumb        from '@/components/item/thumb/ItemThumb.vue'
-   import ItemThumbConfig  from '@/components/item/thumb/ItemThumbConfig.vue'
    import BackButton       from '@/components/util/BackButton.vue'  
    import Header           from '@/components/util/Header.vue'
    import ThumbSizeButton  from '@/components/util/ThumbSizeButton.vue'

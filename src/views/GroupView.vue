@@ -4,41 +4,37 @@
    <Header>
       <template #left><BackButton class="mr-8"/></template>
       <template #title>{{ groupName }} Group</template>
-      <template #right>
-         <ThumbSizeButton class="mr-1"/>
-         <ItemThumbConfig :origin="ItemOrigin.GROUP"/> 
-      </template>
+      <template #right><ThumbSizeButton/></template>
    </Header>
    <v-container class="mr-6">
-   <v-row v-if="!viewMgr.isXs" no-gutters class="flex-nowrap">
-      <v-col cols="2" class="d-flex justify-start flex-grow-0 flex-shrink-0">
-         <GroupImage v-if="groupImage" :src="groupImage.thumbUrl" :height="60" cardClass="pa-1 bg-black" class="mt-2"/>      
-      </v-col>
-      <v-col cols="8" class="title d-flex justify-center align-center flex-grow-1 flex-shrink-0">
-         {{ groupName }} Group
-      </v-col>
-      <v-col cols="2" class="d-flex justify-end align-center flex-grow-0 flex-shrink-0">
-         <ThumbSizeButton class="mr-2"/>
-         <ItemThumbConfig :origin="ItemOrigin.GROUP"/> 
-         <EditButton v-if="canEdit" @click="showEditGroupDialog=true" class="mr-n2"/>          
-      </v-col>
-   </v-row>
-   <div class="w-100">
-      <div class="bg-shade border-md fill-height pa-3"> 
-         <UserThumbSwiper :users="groupUsers" @userId="selectUser"/>
-      </div>
-      <div class="mt-5">
-         <Chats :state="State.GROUP" :group="paramGroup" :initialChatId="route.params.chatId" collapsible @select="onChatSelected"/>
-      </div>
-      <v-row class="mt-5 mx-1"> <!-- items -->
-         <div v-for="item in displayItems" :key="item.id" class="group-thumb mr-2">
-            <ItemThumb :item="item" :origin="ItemOrigin.GROUP"/>
-            <div v-if="selectedChatId" class="group-thumb-icon" :class="thumbIconRight">
-               <v-icon icon="mdi-message-image" @click="addPost(item)" color="blue-darken-2" class="hand"/> 
-            </div>
-         </div>
+      <v-row v-if="!viewMgr.isXs" no-gutters class="flex-nowrap">
+         <v-col cols="2" class="d-flex justify-start flex-grow-0 flex-shrink-0">
+            <GroupImage v-if="groupImage" :src="groupImage.thumbUrl" :height="60" cardClass="pa-1 bg-black" class="mt-2"/>      
+         </v-col>
+         <v-col cols="8" class="title d-flex justify-center align-center flex-grow-1 flex-shrink-0">
+            {{ groupName }} Group
+         </v-col>
+         <v-col cols="2" class="d-flex justify-end align-center flex-grow-0 flex-shrink-0">
+            <ThumbSizeButton class="mr-2"/>
+            <EditButton v-if="canEdit" @click="showEditGroupDialog=true" class="mr-n2"/>          
+         </v-col>
       </v-row>
-   </div>
+      <div class="w-100">
+         <div class="bg-shade border-md fill-height pa-3"> 
+            <UserThumbSwiper :users="groupUsers" @userId="selectUser"/>
+         </div>
+         <div class="mt-5">
+            <Chats :state="State.GROUP" :group="paramGroup" :initialChatId="route.params.chatId" collapsible @select="onChatSelected"/>
+         </div>
+         <v-row class="mt-5 mx-1"> <!-- items -->
+            <div v-for="item in displayItems" :key="item.id" class="group-thumb mr-2">
+               <ItemThumb :item="item" :origin="ItemOrigin.GROUP"/>
+               <div v-if="selectedChatId" class="group-thumb-icon" :class="thumbIconRight">
+                  <v-icon icon="mdi-message-image" @click="addPost(item)" color="blue-darken-2" class="hand"/> 
+               </div>
+            </div>
+         </v-row>
+      </div>
    </v-container>
 
    <v-dialog v-model="showEditGroupDialog" width="75%" height="90%">
@@ -61,7 +57,6 @@
    import EditGroupCard     from '@/components/group/EditGroupCard.vue'
    import GroupImage        from '@/components/group/thumb/GroupImage.vue'
    import ItemThumb         from '@/components/item/thumb/ItemThumb.vue'
-   import ItemThumbConfig   from '@/components/item/thumb/ItemThumbConfig.vue'
    import UserThumbSwiper   from '@/components/user/thumb/UserThumbSwiper.vue'
    import Chats             from '@/components/chat/Chats.vue'
    import Header            from '@/components/util/Header.vue'

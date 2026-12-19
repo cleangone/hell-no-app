@@ -5,6 +5,7 @@
    divergences almost everywhere
 */
 export const versions = [   
+   ["v1.19.0", "12/19/26"], // Merge Item/GalleryThumbConfig into ThumbSizeButton
    ["v1.18.0", "12/18/26"], // Refactor FullscreenItems header
                             // Remove swipe from MobileView - just have infinte scroll
    ["v1.17.0", "12/16/26"], // Add pinch-zoom

@@ -6,8 +6,8 @@
       <template #title>{{ Route.GALLERIES.display }}</template>
       <template #right>
          <SortButton :sortByDate="sortByDate" @click="sortByDate=!sortByDate" class="mr-1"/>
-         <ThumbSizeButton :thumbType="ThumbType.GALLERY" class="mr-1"/>
-         <GalleryThumbConfig/>
+         <ThumbSizeButton :thumbType="ThumbType.GALLERY"/>
+         <!-- <GalleryThumbConfig/> -->
       </template>
    </Header>
    <div v-if="viewMgr.isMobile && username" class="mt-n2"
@@ -28,7 +28,7 @@
             <ThumbSizeButton :thumbType="ThumbType.GALLERY"/>
             <SortButton :sortByDate="sortByDate" @click="sortByDate=!sortByDate" class="mx-2"/>
             <ChildGalleriesButton v-if="childGalleriesExist" class="mr-2"/>
-            <GalleryThumbConfig class="mr-2"/>
+            <!-- <GalleryThumbConfig class="mr-2"/> -->
             <ToolTip location="bottom" iconClass="mx-n2">
                <div>
                   <div><v-icon icon="mdi-image-size-select-large"/> Image size</div>
@@ -72,7 +72,7 @@
    import { useViewStore }    from '@/stores/viewStore'
    import { useViewMgr }      from '@/stores/viewMgr'
    import GalleryThumb        from '@/components/gallery/thumb/GalleryThumb.vue'
-   import GalleryThumbConfig  from '@/components/gallery/thumb/GalleryThumbConfig.vue'
+   // import GalleryThumbConfig  from '@/components/gallery/thumb/GalleryThumbConfig.vue'
    import ChildGalleriesButton from '@/components/gallery/thumb/ChildGalleriesButton.vue'
    import UserThumbSwiper     from '@/components/user/thumb/UserThumbSwiper.vue'
    import UserLinkAvatar      from '@/components/user/avatar/UserLinkAvatar.vue'
