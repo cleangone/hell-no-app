@@ -33,7 +33,6 @@
    const tab = ref(tabs.item)
    const lastLargeScreenTab = ref(null)
    
-   useSeoMeta({ title: "Hell-No My Account" })
    onMounted(() => {
       wasMobile.value = viewMgr.isMobile
       window.addEventListener('resize', onWWindowResize)

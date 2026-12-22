@@ -158,7 +158,7 @@
       return gallery 
    })
    
-   const backBtnMargin     = computed(() => viewMgr.isXs ? "mr-8" : "mr-16" ) // balance 1 or 2 extra icons
+   const backBtnMargin     = computed(() => viewMgr.isXs ? "mr-7" : "mr-14" ) // balance 1 or 2 extra icons
    const contentStyle      = computed(() => "min-height:" + windowHeight.value + "px;")
    const galleryId         = computed(() => gallery.value ? gallery.value.id : "")
    const galleryName       = computed(() => gallery.value ? gallery.value.name : "")

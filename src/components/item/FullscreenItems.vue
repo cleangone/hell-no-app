@@ -6,7 +6,7 @@
          <div class="text-center fullscreen-text ml-1">
             <v-row no-gutters class="d-flex align-center flex-nowrap width-100">
                <v-col :cols="viewMgr.isXs?'1':'2'" class="d-flex justify-start align-center flex-grow-0 flex-shrink-0">
-                  <IconButton icon="mdi-chevron-left" @click="$emit(Emit.DONE)" class="back-btn"/>
+                  <BackButton disableClick @click="$emit(Emit.DONE)"/>
                </v-col>
                <v-col class="d-flex justify-center align-center flex-grow-1 flex-shrink-0" style="min-width: 100px; max-width: 100%;">
                   <IconButton v-if="multipleItems" icon="mdi-chevron-left" @click="prev()" med compact class="mx-n1"/>
@@ -54,6 +54,7 @@
    import { useWindowSize } from '@vueuse/core'
    import { useItemMgr }    from '@/stores/itemMgr'
    import { useViewMgr }    from '@/stores/viewMgr'  
+   import BackButton        from '@/components/util/BackButton.vue'
    import IconButton        from '@/components/util/IconButton.vue'
    import { Emit, SlideDirection } from '@/utils/constants'
    

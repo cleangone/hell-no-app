@@ -107,6 +107,7 @@
    import { useGalleryMgr }   from '@/stores/galleryMgr'
    import { useHitStore }     from '@/stores/hitStore'
    import { useViewStore }    from '@/stores/viewStore'
+   import { useViewMgr }      from '@/stores/viewMgr'
    import AccountItemsTransfer from '@/components/account/AccountItemsTransfer.vue'
    import TableThumb     from '@/components/account/TableThumb.vue'
    import AddItemDialog  from '@/components/item/crud/AddItemDialog.vue'
@@ -132,6 +133,7 @@
    const galleryMgr   = useGalleryMgr()
    const hitStore     = useHitStore()
    const viewStore    = useViewStore()
+   const viewMgr      = useViewMgr()   
    const showItems           = ref(true)
    const showAddDialog       = ref(false)
    const showBulkUpload      = ref(false)

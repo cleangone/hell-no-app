@@ -16,5 +16,5 @@
     })  
    
    const btnSize    = computed(() => props.xs ? "x-small" : (props.sm ? "small" : (props.med ? "default" : props.size)))
-   const btnDensity = computed(() => props.compact ? "compact" : props.size)
+   const btnDensity = computed(() => props.compact ? "compact" : props.density)
 </script>

@@ -1,23 +1,52 @@
 <template>
 <ion-page>
-   <ion-content> 
-      <!-- header -->
-      <div class="scrolling-header-container">
+<ion-content> 
+   <Header>
+      <template #left><BackButton/></template>
+      <template #title>{{ displayName }}</template>
+      <template #right>
+         <v-menu v-if="isLoggedInUser">
+            <template v-slot:activator="{ props }">
+               <v-btn v-bind="props" icon="mdi-menu" size="medium" variant="text" class="icon-btn"/>
+            </template>
+            <v-list>
+               <v-list-item v-if="invisibleItemsExist" @click="toRoute(Route.INVISIBLE)">
+                  <template v-slot:prepend><v-icon icon="mdi-incognito" class="menu-icon"></v-icon></template>
+                  <v-list-item-title>My Invisibles</v-list-item-title>
+               </v-list-item>
+               <v-list-item @click="toRoute(Route.CAMERA)">
+                  <template v-slot:prepend><v-icon icon="mdi-camera" class="menu-icon"></v-icon></template>
+                  <v-list-item-title>Camera</v-list-item-title>
+               </v-list-item>
+               <v-list-item @click="toRoute(Route.ACCOUNT)">
+                  <template v-slot:prepend><v-icon icon="mdi-cog" class="menu-icon"></v-icon></template>
+                  <v-list-item-title>Account</v-list-item-title>
+               </v-list-item>
+               <v-list-item @click="logout">
+                  <v-list-item-title>Logout</v-list-item-title>
+               </v-list-item>
+            </v-list>
+         </v-menu>
+         <EmailButton v-else-if="userExists" :user="user"/>
+      </template>
+   </Header>
+
+      <!-- <div class="scrolling-header-container">
          <ion-toolbar class="custom-scrolling-toolbar">
             <ion-buttons slot="start"><BackButton/></ion-buttons>
             <ion-title class="text-center text-h6">{{ displayName }}</ion-title>
             <ion-buttons slot="end">
-              <div v-if="isLoggedInUser">  
+              <div v-if="isLoggedInUser">   -->
                   <!--    todo - use ion router logic in GalleryThumb
                      <RouterLink v-if="invisibleItemsExist" :to="Route.INVISIBLE.url">
                         <v-icon icon="mdi-incognito" class="mr-2"/>
                      </RouterLink>
                   </div> -->
-                  <v-menu>
+                  <!-- <v-menu>
                      <template v-slot:activator="{ props }">
                         <v-btn v-bind="props" icon="mdi-menu" size="medium" variant="text" class="icon-btn"/>
                      </template>
-                     <v-list>
+                     <v-list> -->
                         <!-- <v-list-item @click="toggleSoloMode()">
                            <v-list-item-title>{{ viewMgr.solo ? "Exit " : "" }}Solo Mode</v-list-item-title>
                         </v-list-item>
@@ -33,7 +62,7 @@
                         <!-- <v-list-item v-if="userOwnerId" @click="swapBack">
                            <v-list-item-title>Swap Back from Profile</v-list-item-title>
                         </v-list-item> -->
-                        <v-list-item v-if="invisibleItemsExist" @click="toRoute(Route.INVISIBLE)">
+                        <!-- <v-list-item v-if="invisibleItemsExist" @click="toRoute(Route.INVISIBLE)">
                            <template v-slot:prepend><v-icon icon="mdi-incognito" class="menu-icon"></v-icon></template>
                            <v-list-item-title>My Invisibles</v-list-item-title>
                         </v-list-item>
@@ -54,51 +83,51 @@
                <EmailButton v-else-if="userExists" :user="user"/>
             </ion-buttons>
          </ion-toolbar>
-      </div>
+      </div> -->
       <!-- <div v-if="!contentExists">
          <div class="pt-10 pb=5 text-h5">No Content</div>
          <div>Add Items and Galleries in <RouterLink :to="Route.ACCOUNT.url">My Account</RouterLink></div>
       </div> -->
 
-      <!-- wall -->
-      <div v-if="wallItemsExist" class="walldiv" :style="wallDivStyle">
-         <!-- <v-img :src="wallImage" cover :style="wallBackgroundStyle" class="wall-background"/> -->
-         <CachedImg :src="wallImage" cover :style="wallBackgroundStyle" class="wall-background"/>
-         <div class="wall-content">
-            <SplitWall :wall="displayWall" :rowHeight="slideRowHeight" :linkUrl="userLinkUrl"/>
-         </div> 
-         <Avatar v-if="viewMgr.isDeskTop" :user="user" :size="75" class="wall-content ml-2 mt-n7 pa-1 bg-black"/>
-      </div>
-      <div class="center">
-         <!-- galleries -->
-         <RecentGalleryThumbs v-if="visibleGalleries.length" :galleries="visibleGalleries" 
-            :maxRows="galleryRows" :toRouteId="props.id"  bypassShowUser class="mt-10 mb-5"/>
+   <!-- wall -->
+   <div v-if="wallItemsExist" class="walldiv" :style="wallDivStyle">
+      <!-- <v-img :src="wallImage" cover :style="wallBackgroundStyle" class="wall-background"/> -->
+      <CachedImg :src="wallImage" cover :style="wallBackgroundStyle" class="wall-background"/>
+      <div class="wall-content">
+         <SplitWall :wall="displayWall" :rowHeight="slideRowHeight" :linkUrl="userLinkUrl"/>
+      </div> 
+      <Avatar v-if="viewMgr.isDeskTop" :user="user" :size="75" class="wall-content ml-2 mt-n7 pa-1 bg-black"/>
+   </div>
+   <div class="center">
+      <!-- galleries -->
+      <RecentGalleryThumbs v-if="visibleGalleries.length" :galleries="visibleGalleries" 
+         :maxRows="galleryRows" :toRouteId="props.id"  bypassShowUser class="mt-10 mb-5"/>
 
-         <!-- <MyGroupThumbs v-if="props.id == userStore.userId"/> -->
+      <!-- <MyGroupThumbs v-if="props.id == userStore.userId"/> -->
 
-         <!-- recent updated, viewed -->
-         <div v-if="viewMgr.isXs">
-            <div class="mx-2 mb-10 bg-shade">
-               <ItemThumbsPanel title="Recent Updates" :items="recentUpdatedItems" 
-                  :linkTo="Route.RECENT.url + props.id"/>
-            </div>
-            <div class="mx-2 bg-shade">
-               <ItemThumbsPanel title="Recent Viewed" :items="recentViewedItems" 
-                  :linkTo="Route.VIEWED.url + props.id" showDateViewed/>
-            </div>
+      <!-- recent updated, viewed -->
+      <div v-if="viewMgr.isXs">
+         <div class="mx-2 mb-10 bg-shade">
+            <ItemThumbsPanel title="Recent Updates" :items="recentUpdatedItems" 
+               :linkTo="Route.RECENT.url + props.id"/>
          </div>
-         <v-row v-else class="mr-5">
-            <v-col cols="6">
-               <ItemThumbsPanel title="Recent Updates" :items="recentUpdatedItems" 
-                  :linkTo="Route.RECENT.url + props.id" class="bg-shade border-md fill-height"/>
-            </v-col>
-            <v-col cols="6" class="">
-               <ItemThumbsPanel title="Recent Viewed" :items="recentViewedItems" 
-                  :linkTo="Route.VIEWED.url + props.id" showDateViewed class="bg-shade border-md fill-height"/>
-            </v-col>
-         </v-row>
+         <div class="mx-2 bg-shade">
+            <ItemThumbsPanel title="Recent Viewed" :items="recentViewedItems" 
+               :linkTo="Route.VIEWED.url + props.id" showDateViewed/>
+         </div>
       </div>
-   </ion-content>
+      <v-row v-else class="mr-5">
+         <v-col cols="6">
+            <ItemThumbsPanel title="Recent Updates" :items="recentUpdatedItems" 
+               :linkTo="Route.RECENT.url + props.id" class="bg-shade border-md fill-height"/>
+         </v-col>
+         <v-col cols="6" class="">
+            <ItemThumbsPanel title="Recent Viewed" :items="recentViewedItems" 
+               :linkTo="Route.VIEWED.url + props.id" showDateViewed class="bg-shade border-md fill-height"/>
+         </v-col>
+      </v-row>
+   </div>
+</ion-content>
 </ion-page>
 </template>
 
@@ -120,6 +149,7 @@
    import SplitWall           from '@/components/wall/SplitWall.vue'
    import EmailButton         from '@/components/email/EmailButton.vue'
    import CachedImg           from '@/components/image/CachedImg.vue'
+   import Header              from '@/components/util/Header.vue'
    import { isOwned, randomizeArray, toSortedDateContentModifiedDesc } from '@/utils/utils'
    import { ItemOrigin, Route, WallRowHeight } from '@/utils/constants'
    
