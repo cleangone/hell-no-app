@@ -1,16 +1,13 @@
 <template>
    <div>
-      <div class="text-left"> 
-         {{ user.email }} 
-         <TextButton v-if="showImages" @click="showImages=false" text="Edit Account"/>
-         <TextButton v-else @click="showImages=true" text="Edit Images"/>
-         <TextButton @click="showEditEmail=true"     text="Edit Email"/>
-         <TextButton @click="showEditPassword=true"  text="Edit Password"/>
-      </div>
-      <div v-if="showImages" class="text-left">
-         <EditAccountImages/>
-      </div>
+      <EditAccountImages v-if="showImages" @done="showImages=false"/>
       <div v-else>
+         <div class="text-left"> 
+            <TextButtonTight @click="showImages=true"       text="Edit Images" class="mr-3"/>
+            <TextButtonTight @click="showEditEmail=true"    text="Edit Email"  class="mr-3"/>
+            <TextButtonTight @click="showEditPassword=true" text="Edit Password"/>
+         </div>
+         <div class="text-left mt-1">{{ user.email }}</div>
          <v-form v-model="dataValid" class="mt-2" style="max-width:800px">
             <v-row>
                <v-col>
@@ -83,7 +80,7 @@
    import EditPassword      from '@/components/user/EditPassword.vue'
    import AvatarImage       from '@/components/user/avatar/AvatarImage.vue'
    import HorizontalDiv     from '@/components/util/HorizontalDiv.vue'
-   import TextButton        from '@/components/util/TextButton.vue'
+   import TextButtonTight   from '@/components/util/TextButtonTight.vue'
    import { requiredRule } from '@/utils/utils'
    import { NotificationOptions, NotificationType } from '@/utils/constants'
    

@@ -1,5 +1,5 @@
 <template>
-   <v-card title="Edit Email" class="edit-dialog">
+   <v-card title="Edit Email" class="account-edit-dialog">
       <v-form v-model="dataValid">
          <div class="pa-md-4">
             <v-text-field v-model="email" label="Email" :rules="emailRule"></v-text-field>

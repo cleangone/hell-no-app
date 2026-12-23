@@ -1,7 +1,8 @@
 <template>
    <span class="text-left">
-      <TextButton text="Upload Image" @click="showUploadDialog=true" class="ml-n2"/>
-      <TextButton text="Add item images" @click="addItemImages()" class="ml-n2"/>
+      <TextButtonTight text="Edit Account"    @click="emit(Emit.DONE)"       class="mr-3"/>
+      <TextButtonTight text="Upload Image"    @click="showUploadDialog=true" class="mr-3"/>
+      <TextButtonTight text="Add item images" @click="addItemImages()"/>
    </span>
    <CropImage v-if="showCrop" :imageToCrop="imageToCrop" :cropImageType="cropImageType" 
       :uploadHandler="imageHandler" :uploadContext="uploadContext" @done="showCrop=false"/>
@@ -16,7 +17,7 @@
       </template>
       <template v-slot:item.cropActions="{ item }">
          <div v-if="imageMgr.isUploadImage(item)" class="d-flex flex-column">
-            <TextButton text="avatar crop" @click="cropImage(item, ImageType.USER)"/>
+            <TextButtonTight text="avatar crop" @click="cropImage(item, ImageType.USER)"/>
          </div>
       </template>
       <template v-slot:item.actions="{ item }">
@@ -35,11 +36,13 @@
    import { useItemStore } from '@/stores/itemStore'
    import { useImageMgr }  from '@/stores/image/imageMgr'
    import { useUserImageHandler } from '@/stores/image/userImageHandler'
-   import UploadImage  from '@/components/image/UploadImage.vue'
-   import CropImage    from '@/components/image/CropImage.vue'
-   import TextButton   from '@/components/util/TextButton.vue'
-   import DeleteButton from '@/components/util/DeleteButton.vue'
-   import { ImageType } from '@/utils/constants'
+   import CropImage        from '@/components/image/CropImage.vue'
+   import UploadImage      from '@/components/image/UploadImage.vue'
+   import DeleteButton     from '@/components/util/DeleteButton.vue'
+   import TextButtonTight  from '@/components/util/TextButtonTight.vue'
+   import { Emit, ImageType } from '@/utils/constants'
+
+   const emit = defineEmits([Emit.DONE])
 
    const userStore    = useUserStore()
    const itemStore    = useItemStore()

@@ -1,84 +1,84 @@
 <template>
 <ion-page>
-   <ion-content>  
-      <DefineTemplate>
-         <v-container style="width: 100%" class="mt-3">
-            <v-row v-if="descExists && !descInHeader" cols="6" class="d-flex flex-grow-1 flex-shrink-1">
-               <div v-html="gallery.desc" class="mb-1 text-left desc-div bg-white"></div>   
-            </v-row>
-            <v-row v-if="hasChildGalleries" justify="space-around" class="mt-1"> 
-               <GalleryThumb v-for="gallery in childThumbGalleries" :key="gallery.id" :gallery="gallery"/>
-            </v-row>
-            <v-row justify="space-around" class="pt-4">
-               <ItemThumb v-for="item in galleryItems" :key="item.id" :item="item" :origin="ItemOrigin.GALLERY"
-                  :useAltName="gallery.useAltItemName" :useLocalName="gallery.useLocalItemName" :tight="viewMgr.isMobile"/>
-            </v-row>
-         </v-container>
-      </DefineTemplate>
+<ion-content>  
+   <DefineTemplate>
+      <v-container style="width: 100%" class="mt-3">
+         <v-row v-if="descExists && !descInHeader" cols="6" class="d-flex flex-grow-1 flex-shrink-1">
+            <div v-html="gallery.desc" class="mb-1 text-left desc-div bg-white"></div>   
+         </v-row>
+         <v-row v-if="hasChildGalleries" justify="space-around" class="mt-1"> 
+            <GalleryThumb v-for="gallery in childThumbGalleries" :key="gallery.id" :gallery="gallery"/>
+         </v-row>
+         <v-row justify="space-around" class="pt-4">
+            <ItemThumb v-for="item in galleryItems" :key="item.id" :item="item" :origin="ItemOrigin.GALLERY"
+               :useAltName="gallery.useAltItemName" :useLocalName="gallery.useLocalItemName" :tight="viewMgr.isMobile"/>
+         </v-row>
+      </v-container>
+   </DefineTemplate>
 
-      <Header>
-         <template #left><BackButton :class="backBtnMargin" class="ml-n2"/></template>
-         <template #title>{{ galleryName }} Gallery</template>
-         <template #right>
-            <ExpandItems v-if="!viewMgr.isXs" :items="galleryItems" play buttonClass="mr-1"/>
-            <ThumbSizeButton/> 
-         </template>
-      </Header>
-      <div v-if="viewMgr.isMobile">
-         <div class="content-wrapper mt-1" :style="contentStyle">
-            <img v-if="backgroundImage" :src="backgroundImage.url" class="background" :style="backgroundStyle"/>
-            <div class="content">
-               <div style="clear:both"></div>
-               <GalleryParentLink :gallery="gallery" style="text-align: center; display: block; width: 100%;"/>
+   <Header>
+      <template #left><BackButton :class="backBtnMargin" class="ml-n2"/></template>
+      <template #title>{{ galleryName }} Gallery</template>
+      <template #right>
+         <ExpandItems v-if="!viewMgr.isXs" :items="galleryItems" play buttonClass="mr-1"/>
+         <ThumbSizeButton/> 
+      </template>
+   </Header>
+   <div v-if="viewMgr.isMobile">
+      <div class="content-wrapper mt-1" :style="contentStyle">
+         <img v-if="backgroundImage" :src="backgroundImage.url" class="background" :style="backgroundStyle"/>
+         <div class="content">
+            <div style="clear:both"></div>
+            <GalleryParentLink :gallery="gallery" style="text-align: center; display: block; width: 100%;"/>
+            <ReuseTemplate/>
+         </div>
+      </div>
+   </div>
+   <div v-else> 
+      <div class="content-wrapper mt-1" :style="contentStyle">
+         <img v-if="backgroundImage" :src="backgroundImage.url" class="background" :style="backgroundStyle"/>
+         <div class="content">
+            <div style="clear:both"></div>
+            <!-- title -->
+            <v-container class="pa-0 width-100">
+               <v-row no-gutters class="d-flex align-center flex-nowrap">
+                  <v-col cols="2" class="d-flex justify-start flex-grow-0 flex-shrink-0">
+                     <UserLinkAvatar v-if="!isSolo" :user="user"/>
+                  </v-col>
+                  <v-col cols="1" class="flex-grow-1 flex-shrink-0" style="min-width: 100px; max-width: 100%;">
+                     <div class="title">{{ galleryName }} Gallery</div>
+                     <GalleryParentLink :gallery="gallery" style="text-align:center"/>
+                  </v-col>
+                  <v-col cols="2" class="d-flex justify-end align-center flex-grow-0 flex-shrink-0 ">
+                     <ExpandItems :items="galleryItems" :backgroundImage="backgroundImage" play buttonClass="mr-2"/>
+                     <ThumbSizeButton class="mx-n1"/>
+                     <CopyLink :route="Route.GALLERY.name" :id="galleryId"/>
+                     <EditButton v-if="canEdit" @click="showEditGalleryDialog=true" class="mx-n2"/>
+                  </v-col>
+               </v-row>
+            </v-container>
+            <!-- header and content below or beside -->
+            <div v-if="headerImage" :class="verticalHeader?'horizontal-container':''">
+               <div class="bg-white mb-20">
+                  <RouterLink :to="itemMgr.itemURL(headerImage.itemId, ItemOrigin.GALLERY)">
+                     <!-- no description in vertical headers  -->
+                     <v-img v-if="verticalHeader" :src="headerImage.url" width="400"/>
+                     <v-img v-else :src="headerImage.url" cover max-height="300" class="mb-5">
+                        <div v-if="descExists && descInHeader" class="pa-1 d-flex fill-height align-end justify-end">
+                           <div v-html="gallery.desc" class="text-left desc-header-div" :style="headerDescStyle"></div>   
+                        </div>
+                     </v-img>
+                  </RouterLink>
+               </div> 
+               <div><ReuseTemplate/></div>
+            </div>
+            <!-- content w/o header -->
+            <div v-else>
                <ReuseTemplate/>
             </div>
          </div>
       </div>
-      <div v-else> 
-         <div class="content-wrapper mt-1" :style="contentStyle">
-            <img v-if="backgroundImage" :src="backgroundImage.url" class="background" :style="backgroundStyle"/>
-            <div class="content">
-               <div style="clear:both"></div>
-               <!-- title -->
-               <v-container class="pa-0 width-100">
-                  <v-row no-gutters class="d-flex align-center flex-nowrap">
-                     <v-col cols="2" class="d-flex justify-start flex-grow-0 flex-shrink-0">
-                        <UserLinkAvatar v-if="!isSolo" :user="user"/>
-                     </v-col>
-                     <v-col cols="1" class="flex-grow-1 flex-shrink-0" style="min-width: 100px; max-width: 100%;">
-                        <div class="title">{{ galleryName }} Gallery</div>
-                        <GalleryParentLink :gallery="gallery" style="text-align:center"/>
-                     </v-col>
-                     <v-col cols="2" class="d-flex justify-end align-center flex-grow-0 flex-shrink-0 ">
-                        <ExpandItems :items="galleryItems" :backgroundImage="backgroundImage" play buttonClass="mr-2"/>
-                        <ThumbSizeButton class="mx-n1"/>
-                        <CopyLink :route="Route.GALLERY.name" :id="galleryId"/>
-                        <EditButton v-if="canEdit" @click="showEditGalleryDialog=true" class="mx-n2"/>
-                     </v-col>
-                  </v-row>
-               </v-container>
-               <!-- header and content below or beside -->
-               <div v-if="headerImage" :class="verticalHeader?'horizontal-container':''">
-                  <div class="bg-white mb-20">
-                     <RouterLink :to="itemMgr.itemURL(headerImage.itemId, ItemOrigin.GALLERY)">
-                        <!-- no description in vertical headers  -->
-                        <v-img v-if="verticalHeader" :src="headerImage.url" width="400"/>
-                        <v-img v-else :src="headerImage.url" cover max-height="300" class="mb-5">
-                           <div v-if="descExists && descInHeader" class="pa-1 d-flex fill-height align-end justify-end">
-                              <div v-html="gallery.desc" class="text-left desc-header-div" :style="headerDescStyle"></div>   
-                           </div>
-                        </v-img>
-                     </RouterLink>
-                  </div> 
-                  <div><ReuseTemplate/></div>
-               </div>
-               <!-- content w/o header -->
-               <div v-else>
-                  <ReuseTemplate/>
-               </div>
-            </div>
-         </div>
-      </div>
+   </div>
    
 
    <v-dialog v-model="showEditGalleryDialog" width="75%" height="90%">

@@ -1,5 +1,5 @@
 <template>
-   <v-card title="Update Password" class="edit-dialog">
+   <v-card title="Update Password" class="account-edit-dialog">
       <v-form v-model="dataValid">
          <div class="pa-md-4">
             <v-text-field v-model="password" :type="showPassword?'text':'password'" label="Password" :rules="minRule"

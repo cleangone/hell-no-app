@@ -205,7 +205,7 @@ ion-tab-button.tab-selected {
  }
 .title-sm { font-size: 16px; }
 .edit-dialog {
-   min-width: 500px;  
+   min-width: 400px;  
 }
 .float-bottom {
   position: fixed;
