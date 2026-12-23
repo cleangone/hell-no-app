@@ -5,6 +5,7 @@
    divergences almost everywhere
 */
 export const versions = [   
+   ["v1.21.0", "12/23/26"], // Update FullscreenItems to scale using entire large image
    ["v1.20.0", "12/22/26"], // Cleanup AccountView Account and tabs
    ["v1.19.1", "12/21/26"], // Add BackButton configurability for FullscreenItems close
    ["v1.19.0", "12/19/26"], // Merge Item/GalleryThumbConfig into ThumbSizeButton

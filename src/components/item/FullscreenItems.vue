@@ -27,14 +27,11 @@
                   <div class="swipe-box h-100 w-100">
                      <transition name="slide">
                         <div :key="currItem.id" class="fullscreen-image-slide">
-                           <img :src="currItem.primaryImage.url" draggable="false"
-                              :style="{
-                                 transform: `translate3d(${panX}px, ${panY}px, 0) scale(${scale})`,
-                                 transition: isGesturing ? 'none' : 'transform 0.15s ease-out',
-                                 willChange: isGesturing ? 'transform' : 'auto'}"
+                           <img :src="currItem.primaryImage.url" draggable="false" :style="imgStyle"
                               @pointerdown="onPointerDown" @pointermove="onPointerMove"
                               @pointerup="onPointerUp" @pointercancel="onPointerUp"
                               class="zoomable-image"/>
+                              <!-- @load="onImgLoad($event, currItem)" -->
                         </div>
                      </transition>
                   </div>
@@ -62,10 +59,11 @@
       items:Object, item:Object, backgroundImage:Object, zoom:Boolean, play:Boolean })
    const emit = defineEmits([Emit.DONE])
 
-   const MIN_SCALE = 1
-   const MAX_SCALE = 3
+   // max scale displays the full image, and min is a .xx pct that shrinks the image 
+   // to where its width is the window width 
+   const MAX_SCALE = 1
 
-   const { width: windowWidth, height: windowHeight } = useWindowSize()
+   const { width: windowWidth } = useWindowSize()
    const itemMgr     = useItemMgr()
    const viewMgr     = useViewMgr()
    const items       = ref([])
@@ -77,6 +75,7 @@
    const slideEle    = ref(null)
    const gesture     = ref(null)
    const scale       = ref(1)
+   const minScale    = ref(.25)
    const pointerDown = ref(null)
    const panX        = ref(0)
    const panY        = ref(0)
@@ -89,12 +88,8 @@
    onMounted(() => { 
       items.value = itemMgr.ungroupAndExtractItems(props.items)
       if (props.item) { 
-         if (props.zoom && props.item.primaryImage?.dimensions) {                 
-            const fullsizeHeight = windowWidth.value / itemMgr.itemAspectRatio(props.item)
-            scale.value = windowHeight.value / fullsizeHeight
-         }
-         itemIndex.value = getItemIndex() 
-      }
+         console.log("calling getItemIndex")
+         itemIndex.value = getItemIndex() }
       if (props.play) { play() }
    })
 
@@ -112,7 +107,8 @@
             gestureName: 'swipe-x',
             direction: 'x',
             onEnd: (ev) => {
-               if (scale.value <= 1 && activePointers.size < 2) {
+               // swipe to prev/next if image panned to either side edge or is at min scale
+               if ((ev.currentX < 30 || ev.currentX > windowWidth.value - 30 || scale.value <= minScale.value) && activePointers.size < 2) {
                   const absX = Math.abs(ev.deltaX)
                   if (absX > 50) {
                      if (ev.deltaX > 0) { prev() }
@@ -125,6 +121,18 @@
       }
    }, { immediate: true })
 
+   const imgStyle = computed(() => {
+      const dimensions = currItem.value?.primaryImage?.dimensions
+      const style = dimensions ?
+         { width: `${dimensions.width}px`, height: `${dimensions.height}px`, maxWidth: 'none', maxHeight: 'none' } : {}
+      return {
+         ...style,
+         transform: `translate3d(${panX.value}px, ${panY.value}px, 0) scale(${scale.value})`,
+         transition: isGesturing.value ? 'none' : 'transform 0.15s ease-out',
+         willChange: isGesturing.value ? 'transform' : 'auto',
+      }
+   })
+
    const multipleItems = computed(() => items.value.length > 1)
    const currItem = computed(() => {
       const item = items.value.length ? items.value[itemIndex.value] : null      
@@ -132,7 +140,16 @@
       return item
    })
 
+   watch(currItem, () => {
+      const imgWidth = currItem.value?.primaryImage?.dimensions?.width ?? 1000
+      minScale.value = Math.floor(windowWidth.value/imgWidth * 100) / 100
+      scale.value = minScale.value * 1.75
+      panX.value = 0
+      panY.value = 0
+   })
+
    const getItemIndex = () => { 
+      console.log("getItemIndex")
       for (var i=0; i<items.value.length; i++) { 
          const item = items.value[i]
          const itemId = item.linkId ? item.linkId : item.id
@@ -152,6 +169,20 @@
       else { return null }
    })
    
+   // const onImgLoad = (ev, item) => {
+   //    const img = ev.target
+   //    if (img instanceof HTMLImageElement) {
+   //       console.log(item.name + " dimensions:", {
+   //          src: img.currentSrc || img.src,
+   //          natural: `${img.naturalWidth}x${img.naturalHeight}`,
+   //          client: `${img.clientWidth}x${img.clientHeight}`,
+   //          dpr: window.devicePixelRatio,
+   //          ratio: img.clientWidth ? +(img.naturalWidth / img.clientWidth).toFixed(2) : 0,
+   //       })
+   //    }
+   //    else {item.name + " img not an HTMLImageElement"}
+   // }
+
    const prev = () => { 
       isPlaying.value = false
       transition.value = SlideDirection.RIGHT
@@ -196,12 +227,13 @@
    //
    // Pinch zoom
    //
-   const onPointerDown = (e) => {
-      e.currentTarget.setPointerCapture?.(e.pointerId)
-      activePointers.set(e.pointerId, { clientX: e.clientX, clientY: e.clientY })
+   const onPointerDown = (ev) => {
+      ev.currentTarget.setPointerCapture?.(ev.pointerId)
+      activePointers.set(ev.pointerId, xyPoint(ev))
       isGesturing.value = true
       pointerDown.value = null
 
+      // pts indicates if action is two finger zoom or one finger pan
       const pts = Array.from(activePointers.values())
       if (pts.length === 2) {
          initialPinchDist = getDistance(pts[0], pts[1])
@@ -209,50 +241,53 @@
          lastPanPoint = null
       } 
       else if (pts.length === 1) {
-         if (scale.value <= 1) { pointerDown.value = { x: e.clientX, y: e.clientY }}
-         else { lastPanPoint = { x: e.clientX, y: e.clientY }}
+         if (scale.value <= minScale.value) { pointerDown.value = xyPoint(ev) }
+         if (scale.value <= MAX_SCALE) { lastPanPoint = xyPoint(ev) }
       }
    }
 
-   const onPointerMove = (e) => {
-      if (!activePointers.has(e.pointerId))  { return }
-      activePointers.set(e.pointerId, { clientX: e.clientX, clientY: e.clientY })
+   const onPointerMove = (ev) => {
+      if (!activePointers.has(ev.pointerId))  { return }
+      activePointers.set(ev.pointerId, xyPoint(ev))
 
       const pts = Array.from(activePointers.values())
       if (pts.length === 2 && initialPinchDist > 0) {
          const dist = getDistance(pts[0], pts[1])
-         const nextScale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, initialScale * (dist / initialPinchDist)))
+         const nextScale = Math.min(MAX_SCALE, Math.max(minScale.value, initialScale * (dist / initialPinchDist)))
          scale.value = nextScale
-         if (nextScale === 1) {
+         if (nextScale === minScale.value) {
             panX.value = 0
             panY.value = 0
          }
       } 
-      else if (pts.length === 1 && scale.value > 1 && lastPanPoint) {
-         panX.value += e.clientX - lastPanPoint.x
-         panY.value += e.clientY - lastPanPoint.y
-         lastPanPoint = { x: e.clientX, y: e.clientY }
+      else if (pts.length === 1 && scale.value <= MAX_SCALE && lastPanPoint) {
+         panX.value += ev.clientX - lastPanPoint.x
+         panY.value += ev.clientY - lastPanPoint.y
+         lastPanPoint = xyPoint(ev)
       }
    }
 
-   const onPointerUp = (e) => {
-      activePointers.delete(e.pointerId)
-
-      if (scale.value <= 1 && pointerDown.value) {
-         const diff = { x: Math.abs(e.clientX - pointerDown.value.x), y: Math.abs(e.clientY - pointerDown.value.y) }
+   const onPointerUp = (ev) => {
+      activePointers.delete(ev.pointerId)
+      if (scale.value <= minScale.value && pointerDown.value) {
+         const diff = { x: Math.abs(ev.clientX - pointerDown.value.x), y: Math.abs(ev.clientY - pointerDown.value.y) }
          if (diff.y > 100 && diff.y > diff.x) { emit(Emit.DONE) }
       }
       
       const pts = Array.from(activePointers.values())
       if (pts.length < 2) { initialPinchDist = 0 }
 
-      if (pts.length === 1 && scale.value > 1) { lastPanPoint = { x: pts[0].clientX, y: pts[0].clientY } } 
+      if (pts.length === 1 && scale.value < MAX_SCALE) { lastPanPoint = pts[0] } 
       else { lastPanPoint = null}
 
-      if (pts.length === 0) { isGesturing.value = false }
+      if (pts.length === 0) { 
+         isGesturing.value = false 
+         pointerDown.value = null
+      }
    }
-
-   const getDistance = (p1, p2) => Math.hypot(p2.clientX - p1.clientX, p2.clientY - p1.clientY)
+   
+   const xyPoint = (ev) => { return { x: ev.clientX, y: ev.clientY } }
+   const getDistance = (point1, point2) => Math.hypot(point2.x - point1.x, point2.y - point1.y)
 </script>
 
 <style scoped>
