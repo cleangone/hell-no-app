@@ -52,7 +52,7 @@
 
    <div class="center">
       <!-- galleries -->
-      <RecentGalleryThumbs v-if="recentGalleries.length" :galleries="recentGalleries" 
+      <RecentGalleryThumbs v-if="displayGalleries.length" :galleries="displayGalleries" 
          :maxRows="recentRows" bypassShowUser class="mb-5"/>
 
       <!-- events if not solo -->
@@ -92,8 +92,8 @@
 <script setup>
    import { computed, onMounted, ref } from 'vue'
    // import { useElementSize } from '@vueuse/core'
-   import { useRoute } from 'vue-router'
-   import { useIonRouter } from '@ionic/vue'
+   import { useRoute }        from 'vue-router'
+   import { onIonViewWillEnter, useIonRouter } from '@ionic/vue'
    import { useUserStore }    from '@/stores/userStore'
    import { useGalleryStore } from '@/stores/galleryStore'
    import { useInviteStore }  from '@/stores/inviteStore'
@@ -112,7 +112,7 @@
    import DarkButton          from '@/components/util/DarkButton.vue'
    import Header              from '@/components/util/Header.vue'
    import ShowNotifications   from '@/components/notification/ShowNotifications.vue'
-   import { timestampsEqual } from '@/utils/dateUtils'
+   import { daysOld, timestampsEqual } from '@/utils/dateUtils'
    import { isOwned, randomizeArray, toSortedDateContentModifiedDesc } from '@/utils/utils'
    import { Defaults, ItemOrigin, Route, TodoType, WallRowHeight } from '@/utils/constants'
    
@@ -132,6 +132,7 @@
    // const { width: favoritesWidth } = useElementSize(favoritesRef)
    const currSiteWall = ref(null)
    const currMyWall   = ref(null)
+   const shuffleSeed  = ref(0)
    const wallBackgroundOpacity = ref(.1) 
    
    onMounted(() => {
@@ -144,6 +145,10 @@
             fadeWallBackground()
          }, 1000)  
       }
+   })
+
+   onIonViewWillEnter(() => { 
+      shuffleSeed.value += 1 // dynamic field to drive comoputed galleries update
    })
 
    const isPageActive = computed(() => route.name == Route.HOME.name)
@@ -226,13 +231,18 @@
       userStore.updateSettings(settings)
    }
 
-   const recentGalleries = computed(() => { 
+   const sortedGalleries = computed(() => { 
       const galleries = []     
       const allGalleries = viewMgr.solo ? galleryStore.myGalleries : galleryStore.publicGalleries
       for (const gallery of allGalleries) {
          if (gallery.images.length && showGallery(gallery)) { galleries.push(gallery) }
-      }   
+      }
       return toSortedDateContentModifiedDesc(galleries)
+   })
+   const displayGalleries = computed(() => { 
+      const unused = shuffleSeed.value 
+      const galleries = sortedGalleries.value    
+      return daysOld(galleries[0].dateContentModified) < 5 ? galleries : randomizeArray(galleries)
    })
 
    const showGallery = (gallery)  => {

@@ -1,8 +1,10 @@
 <template>
    <div v-if="showTitle||showArtist||showYear||fromUser||date" class="text-body-2"> 
       <div v-if="showTitle" :class="nameClass" class="font-weight-bold">{{ itemName }}</div>
-      <ItemArtistYear :item="item" :showArtist="showArtist" :showYear="showYear" :isSmThumb="isSmThumb"/>
-      <UserDateText :user="fromUser" :date="date"/>
+      <div class="d-flex justify-center">
+         <ItemArtistYear :item="item" :showArtist="showArtist" :showYear="showYear" isThumb :isSm="isSmThumb"/>
+      </div>
+     <UserDateText :user="fromUser" :date="date"/>
    </div>
 </template>
 
