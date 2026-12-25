@@ -5,7 +5,7 @@
    divergences almost everywhere
 */
 export const versions = [   
-   ["v1.23.1", "12/24/26"], // Clean up artist/year link color, centering 
+   ["v1.23.1", "12/24/26"], // Clean up artist/year link color/centering, ExpandItems icon bgcolor 
    ["v1.22.0", "12/23/26"], // Show random galleries on HomeView if no recently updated gallery
    ["v1.21.0", "12/23/26"], // Update FullscreenItems to scale using entire large image
    ["v1.20.0", "12/22/26"], // Cleanup AccountView Account and tabs

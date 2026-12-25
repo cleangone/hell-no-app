@@ -1,9 +1,9 @@
 <template>
    <div v-if="div" @click="showFullscreen=true" class="w-100 pb-5" v-bind="$attrs">
-     <IconButton :icon="icon" compact buttonClass="ma-1 pa-1"/> 
+      <v-icon :icon="icon" style="background-color:var(--c-link-bg)" class="expand-icon"/>
    </div>
    <IconButton v-else @click="showFullscreen=true" :icon="icon" sm :buttonClass="buttonClass"/> 
-   
+
    <v-dialog v-model="showFullscreen" fullscreen :scrim="false">
       <FullscreenItems :items="items" :item="item" :zoom="zoom" :play="play" :backgroundImage="backgroundImage" @done="showFullscreen=false"/>
    </v-dialog>
@@ -24,5 +24,15 @@
    const icon = computed(() => props.play ? "mdi-play" : "mdi-arrow-expand")
 </script>
 
-<style>
+<style scoped>
+.expand-icon {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  color: var(--c-link);
+  padding: 2px !important;
+  margin-left: 3px !important;
+  margin-top:  3px !important;
+}
 </style>
