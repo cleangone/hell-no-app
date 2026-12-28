@@ -88,21 +88,26 @@
             <v-row class="w-100">
                <v-col style="flex: 0 0 auto; width: auto; max-width: 100%;">
                   <div>
-                     <IconButton :icon="descBeside?'mdi-image':'mdi-image-text'" @click="viewStore.toggleItemDescBesideImage()" class="mx-n1"/>
+                     <!-- <IconButton :icon="descBeside?'mdi-image':'mdi-image-text'" @click="viewStore.toggleItemDescBesideImage()" class="mx-n1"/> -->
                      <IconButton v-if="userStore.userExists" :icon="isUserFavorite?'mdi-heart':'mdi-heart-plus-outline'" @click="toggleUserFavorite()" class="mx-n2"/>
-                  </div>                  
-                  <div v-if="isItemGroup(paramItem)" @click="viewStore.toggleItemDescBesideImage()" class="center d-flex justify-start">                
-                     <div class="d-flex align-center bg-black">
-                        <img v-if="paramItem.childItems.length" :src="paramItem.childItems[0].primaryImage.url" 
-                           :width="childItemTargetWidth(0)" class="first-image" :class="imageClass"/>
-                        <img v-if="paramItem.childItems.length > 1" :src="paramItem.childItems[1].primaryImage.url" 
-                           :width="childItemTargetWidth(1)" class="next-image" :class="imageClass"/> 
-                        <img v-if="paramItem.childItems.length > 2" :src="paramItem.childItems[2].primaryImage.url" 
-                           :width="childItemTargetWidth(2)" class="next-image" :class="imageClass"/>
+                  </div>  
+                  <!-- image -->
+                  <div style="position:relative" >         
+                     <div v-if="isItemGroup(paramItem)" @click="viewStore.toggleItemDescBesideImage()" class="center d-flex justify-start">                
+                        <div class="d-flex align-center bg-black mt-2">
+                           <img v-if="paramItem.childItems.length" :src="paramItem.childItems[0].primaryImage.url" 
+                              :width="childItemTargetWidth(0)" class="first-image" :class="imageClass"/>
+                           <img v-if="paramItem.childItems.length > 1" :src="paramItem.childItems[1].primaryImage.url" 
+                              :width="childItemTargetWidth(1)" class="next-image" :class="imageClass"/> 
+                           <img v-if="paramItem.childItems.length > 2" :src="paramItem.childItems[2].primaryImage.url" 
+                              :width="childItemTargetWidth(2)" class="next-image" :class="imageClass"/>
+                        </div>
                      </div>
-                  </div>
-                  <v-img v-else :src="paramItem.primaryImage.url" contain :width="singleImageWidth" 
-                     @click="viewStore.toggleItemDescBesideImage()" :class="imageClass"/>
+                     <v-img v-else :src="paramItem.primaryImage.url" contain :width="singleImageWidth" 
+                        @click="viewStore.toggleItemDescBesideImage()" :class="imageClass"/>
+                     <ExpandItems :item="item" :items="items" :backgroundImage="backgroundImage" div zoom 
+                        style="position:absolute; top:0px; left:0px;"/>
+                  </div>               
                   <div v-if="!descBeside">
                      <div v-if="additionalImages.length" class="bg-shade mt-5">
                         <v-row class="mx-3">
@@ -157,6 +162,7 @@
    import EmailButton         from '@/components/email/EmailButton.vue'
    import GroupNameLinks      from '@/components/group/GroupNameLinks.vue'
    import UserLinkAvatar      from '@/components/user/avatar/UserLinkAvatar.vue'
+   import ExpandItems         from '@/components/item/ExpandItems.vue'
    import IconButton          from '@/components/util/IconButton.vue'
    import { isOwned, isGroup, isPublic, populated } from '@/utils/utils'
    import { Emit, ImageType, ItemOrigin, Route, SlideDirection } from '@/utils/constants'

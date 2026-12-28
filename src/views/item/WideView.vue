@@ -3,7 +3,7 @@
       <template #left><BackButton class="ml-n1"/></template>
       <template #title>{{ itemName }}</template>
       <template #right>
-         <ExpandItems :items="allItems" :item="currItem" :backgroundImage="backgroundImage"/>
+         <ExpandItems :items="allItems" :item="currItem" play :backgroundImage="backgroundImage"/>
       </template>
    </Header>
    <div class="slider-wrapper" ref="slideEle" :class="transition">

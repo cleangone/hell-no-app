@@ -2,8 +2,8 @@
    <div class="fullscreen-container">
       <img v-if="backgroundImage" :src="backgroundImage.url" class="fullscreen-background-img"/>
       <div class="fullscreen-content">
-         <!-- top row of controls -->
-         <div class="text-center fullscreen-text ml-1">
+         <!-- header -->
+         <div ref="headerEle" class="text-center fullscreen-text ml-1">
             <v-row no-gutters class="d-flex align-center flex-nowrap width-100">
                <v-col :cols="viewMgr.isXs?'1':'2'" class="d-flex justify-start align-center flex-grow-0 flex-shrink-0">
                   <BackButton disableClick @click="$emit(Emit.DONE)"/>
@@ -31,7 +31,7 @@
                               @pointerdown="onPointerDown" @pointermove="onPointerMove"
                               @pointerup="onPointerUp" @pointercancel="onPointerUp"
                               class="zoomable-image"/>
-                              <!-- @load="onImgLoad($event, currItem)" -->
+                              <!-- @load="onImgLoad($event, currItem)"  -->
                         </div>
                      </transition>
                   </div>
@@ -63,7 +63,7 @@
    // to where its width is the window width 
    const MAX_SCALE = 1
 
-   const { width: windowWidth } = useWindowSize()
+   const { width: windowWidth, height: windowHeight } = useWindowSize()
    const itemMgr     = useItemMgr()
    const viewMgr     = useViewMgr()
    const items       = ref([])
@@ -72,6 +72,7 @@
    const transition  = ref(SlideDirection.LEFT)
    const timer       = ref(null)
    const timerCurrSeconds = ref(0) 
+   const headerEle   = ref(null)
    const slideEle    = ref(null)
    const gesture     = ref(null)
    const scale       = ref(1)
@@ -122,11 +123,12 @@
    }, { immediate: true })
 
    const imgStyle = computed(() => {
-      const dimensions = currItem.value?.primaryImage?.dimensions
-      const style = dimensions ?
-         { width: `${dimensions.width}px`, height: `${dimensions.height}px`, maxWidth: 'none', maxHeight: 'none' } : {}
+      const dimensions = displayDimensions.value
+      const style = { width: `${dimensions.width}px`, height: `${dimensions.height}px` }
+      // console.log("imgStyle", style)
       return {
          ...style,
+         maxWidth: 'none', maxHeight: 'none',
          transform: `translate3d(${panX.value}px, ${panY.value}px, 0) scale(${scale.value})`,
          transition: isGesturing.value ? 'none' : 'transform 0.15s ease-out',
          willChange: isGesturing.value ? 'transform' : 'auto',
@@ -141,11 +143,65 @@
    })
 
    watch(currItem, () => {
-      const imgWidth = currItem.value?.primaryImage?.dimensions?.width ?? 1000
-      minScale.value = Math.floor(windowWidth.value/imgWidth * 100) / 100
-      scale.value = minScale.value * 1.75
-      panX.value = 0
-      panY.value = 0
+         if (!displayDimensions.value) { return {} }
+         const imgDimensions = displayDimensions.value
+      
+         // console.log("dimensions", currItem.value.name, imgDimensions)
+         const headerHeight = headerEle.value.getBoundingClientRect().height
+         const activeHeight = windowHeight.value - headerHeight
+         // console.log("activeHeight", activeHeight)
+         
+         const minWidthScale  = Math.floor(windowWidth.value/imgDimensions.width * 100) / 100
+         const minHeightScale = Math.floor(activeHeight/imgDimensions.height * 100) / 100
+         minScale.value = Math.min(minWidthScale, minHeightScale)
+         scale.value = viewMgr.isXs? minScale.value * 1.75 : minScale.value
+         console.log("minScale - w, h, min", minWidthScale, minHeightScale, minScale.value)
+         console.log("scale", scale.value)
+         
+         panX.value = 0
+         panY.value = 0
+      }, { immediate: true }
+   )
+
+   // const onImgLoad = (ev, item) => {
+   //    const img = ev.target
+   //    if (img instanceof HTMLImageElement) {
+   //       console.log(item.name + " onImgLoad dimensions:", {
+   //          src: img.currentSrc || img.src,
+   //          natural: `${img.naturalWidth} x ${img.naturalHeight}`,
+   //          client:  `${img.clientWidth}  x ${img.clientHeight}`,
+   //          dpr: window.devicePixelRatio,
+   //          ratio: img.clientWidth ? (img.naturalWidth / img.clientWidth).toFixed(2) : 0,
+   //       })
+   //    }
+   //    else {item.name + " img not an HTMLImageElement"}
+   // }
+
+   const MAX_EDGE_XS = 3000
+   const MAX_EDGE    = 4500
+   const displayDimensions = computed(() => {
+      if (!currItem.value?.primaryImage?.dimensions) { return {} }
+      
+      const dimensions = { ...currItem.value?.primaryImage?.dimensions }
+      console.log(`${currItem.value.name} original dimensions ${dimensions.width} x ${dimensions.height}`)
+      const maxEdge = viewMgr.isXs ? MAX_EDGE_XS : MAX_EDGE
+      const longestEdge = Math.max(dimensions.width, dimensions.height)   
+      if (longestEdge > maxEdge) {
+         if (dimensions.width > dimensions.height) {
+            const displayScale = maxEdge / dimensions.width 
+            dimensions.width = maxEdge
+            dimensions.height = Math.round(dimensions.height * displayScale)
+            console.log("Updated ")
+         }
+         else {
+            const displayScale = maxEdge / dimensions.height 
+            dimensions.height = maxEdge
+            dimensions.width = Math.round(dimensions.width * displayScale)
+         }
+         console.log(`${currItem.value.name} updated dimensions ${dimensions.width} x ${dimensions.height}`)
+      }
+
+      return dimensions
    })
 
    const getItemIndex = () => { 
@@ -168,20 +224,6 @@
       }
       else { return null }
    })
-   
-   // const onImgLoad = (ev, item) => {
-   //    const img = ev.target
-   //    if (img instanceof HTMLImageElement) {
-   //       console.log(item.name + " dimensions:", {
-   //          src: img.currentSrc || img.src,
-   //          natural: `${img.naturalWidth}x${img.naturalHeight}`,
-   //          client: `${img.clientWidth}x${img.clientHeight}`,
-   //          dpr: window.devicePixelRatio,
-   //          ratio: img.clientWidth ? +(img.naturalWidth / img.clientWidth).toFixed(2) : 0,
-   //       })
-   //    }
-   //    else {item.name + " img not an HTMLImageElement"}
-   // }
 
    const prev = () => { 
       isPlaying.value = false
@@ -306,7 +348,7 @@
    object-fit: cover;
    object-position: top; 
    filter: brightness(0.10); 
-   z-index: -1;
+   z-index: 0;
 }
 .fullscreen-content {
    position: relative;
