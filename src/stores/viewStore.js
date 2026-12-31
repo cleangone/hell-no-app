@@ -164,6 +164,9 @@ export const useViewStore = defineStore('view', () => {
    const itemDescBesideImage = ref(true)
    function toggleItemDescBesideImage() { itemDescBesideImage.value = !itemDescBesideImage.value }
    
+   const pinchIconShown = ref(null)
+   function setPinchIconShown(iconShown) { pinchIconShown.value = iconShown }
+   
    const loadedImages = new Set()
    function loadImage(url) { 
       if (url && !loadedImages.has(url)) { 
@@ -207,6 +210,7 @@ export const useViewStore = defineStore('view', () => {
       selectedChatId, setSelectedChatId,
       searchQuery, setSearchQuery,
       itemDescBesideImage, toggleItemDescBesideImage,
+      pinchIconShown, setPinchIconShown,
       loadImage,
       emailContext, setEmailContext, resetEmailContext,
       deviceId, setDeviceId

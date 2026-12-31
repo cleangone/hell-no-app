@@ -5,7 +5,8 @@
    divergences almost everywhere
 */
 export const versions = [   
-   ["v1.23.2", "12/25/26"], // Update FullscreenItems to scale  based on width/height, downsize large images
+   ["v1.23.3", "12/29/26"], // Clean up non-XS MobileItem icons, preserve minScaling for xs pans in FullscreenItems
+   ["v1.23.2", "12/28/26"], // Update FullscreenItems to scale based on width/height, downsize large images
    ["v1.23.1", "12/24/26"], // Clean up artist/year link color/centering, ExpandItems icon bgcolor 
    ["v1.22.0", "12/23/26"], // Show random galleries on HomeView if no recently updated gallery
    ["v1.21.0", "12/23/26"], // Update FullscreenItems to scale using entire large image

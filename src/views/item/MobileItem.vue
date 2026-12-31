@@ -12,10 +12,10 @@
       <div v-html="props.item.desc" class="mr-3"></div>
    </DefineItemInfo>
 
-   <div v-if="!viewMgr.isXs">
+   <!-- <div v-if="!viewMgr.isXs">
       <IconButton :icon="descBeside?'mdi-image':'mdi-image-text'" @click="toggleDescBeside()"/>
       <ExpandItems :item="props.item" :items="props.items"/>    
-   </div>     
+   </div> -->
    <div class="w-100 mx-1">
       <v-row v-if="descBeside">
          <v-col cols="8"><ReuseItemImg/></v-col>
